@@ -2,6 +2,16 @@ import type { ProgressRequest } from "../types/quest";
 
 export interface PendingProgressRequest extends ProgressRequest {
     playerId: number;
+    /** Client-side creation time; never sent to Backend. */
+    createdAt: number;
+}
+
+const MAX_SAFE_RETRY_AGE_MS = 80 * 24 * 60 * 60 * 1000;
+
+/** Server retains idempotency records for 90 days; stop retrying earlier. */
+export function canRetryPending(request: PendingProgressRequest, now = Date.now()): boolean {
+    const age = now - request.createdAt;
+    return Number.isFinite(age) && age >= 0 && age < MAX_SAFE_RETRY_AGE_MS;
 }
 
 const STORAGE_PREFIX = "theSystem.dailyProgressPending.";
@@ -37,7 +47,7 @@ export function newProgressRequest(
     if (!requestId || !uuidPattern.test(requestId)) {
         throw new Error("Secure UUID generation is unavailable");
     }
-    return { playerId, action, amount, requestId };
+    return { playerId, action, amount, requestId, createdAt: Date.now() };
 }
 
 export function readPendingProgress(playerId: number): PendingProgressRequest | null {
@@ -50,6 +60,7 @@ export function readPendingProgress(playerId: number): PendingProgressRequest | 
         return entry.playerId === playerId &&
             typeof entry.action === "string" && entry.action.trim().length > 0 &&
             Number.isSafeInteger(entry.amount) && (entry.amount ?? 0) > 0 &&
+            Number.isSafeInteger(entry.createdAt) && (entry.createdAt ?? 0) > 0 &&
             typeof entry.requestId === "string" && uuidPattern.test(entry.requestId)
             ? entry as PendingProgressRequest
             : null;
