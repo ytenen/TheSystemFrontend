@@ -9,7 +9,6 @@ import { questApi } from "../../api/questApi";
 import type { Player, PlayerStats } from "../../types/player";
 import type {
     Quest,
-    DailySettingsMode,
     QuestRewardGrant,
 } from "../../types/quest";
 
@@ -25,7 +24,15 @@ import { DailyQuestSettings } from "../../components/quest/DailyQuestSettings/Da
 import { QuestRewardSummary } from "../../components/quest/QuestRewardTags/QuestRewardSummary";
 import { confirmedStatIncreases, usableRewards } from "../../utils/statExperience";
 
-import { completionNotice, localizedResponse } from "./dashboardLocaleState";
+import { localizedResponse } from "./dashboardLocaleState";
+import { sameDailyTargets } from "../../utils/dailyLifecycle";
+import {
+    newProgressRequest,
+    readPendingProgress,
+    savePendingProgress,
+    clearPendingProgress,
+} from "../../utils/dailyProgressRequests";
+import type { PendingProgressRequest } from "../../utils/dailyProgressRequests";
 
 import "./DashboardPage.css";
 
@@ -52,10 +59,18 @@ export function DashboardPage() {
     const [systemMessage, setSystemMessage] =
         useState<{ key?: TranslationKey; server?: string } | null>(null);
 
-    const [hiddenCompleted, setHiddenCompleted] =
-        useState(false);
     const [grantedRewards, setGrantedRewards] = useState<QuestRewardGrant[] | null>(null);
     const [confirmedStatLevels, setConfirmedStatLevels] = useState<Partial<PlayerStats>>({});
+    const [pendingRetry, setPendingRetry] = useState<PendingProgressRequest | null>(null);
+    const progressInFlight = useRef(false);
+
+    // Keep an uncertain requestId across refreshes in both Web and Tauri.
+    // Key by authenticated player ID so another account cannot replay it.
+    useEffect(() => {
+        if (player?.id) {
+            setPendingRetry(readPendingProgress(player.id));
+        }
+    }, [player?.id]);
 
     // Only accept localized GET responses for the language that requested them.
     // Successful responses clear errors from earlier attempts.
@@ -168,62 +183,49 @@ export function DashboardPage() {
         }
     }
 
-    async function handleQuestProgress(
-        action: string,
-        amount: number
-    ) {
-        if (!dailyQuest || updatingAction || editingDaily) {
-            return;
-        }
-
-        const wasCompleted = dailyQuest.completed;
-        const requestedLanguage = getCurrentLanguage();
-
-        setUpdatingAction(action);
+    async function submitProgress(request: PendingProgressRequest) {
+        if (progressInFlight.current || editingDaily) return;
+        progressInFlight.current = true;
+        setUpdatingAction(request.action);
         setQuestError("");
 
         try {
+            // The UUID is immutable. Replays use this exact same payload.
             const result = await questApi.updateDailyProgress({
-                action,
-                amount,
+                action: request.action,
+                amount: request.amount,
+                requestId: request.requestId,
             });
 
-            setDailyQuest((currentQuest) => {
-                if (!currentQuest) {
-                    return currentQuest;
-                }
-
-                return {
-                    ...currentQuest,
-                    progress: result.progress,
-                    completed: result.completed,
-                };
-            });
+            // Server confirmed the POST. A later GET failure must never
+            // turn this into an uncertain POST or trigger a duplicate write.
+            clearPendingProgress(request);
+            setPendingRetry(null);
 
             const actualGrants = usableRewards(result.rewardsGranted);
             if (actualGrants.length > 0) {
-                // Only a server-confirmed grant can create a reward notification.
                 setSystemMessage(null);
-                setHiddenCompleted(false);
                 setConfirmedStatLevels({});
                 setGrantedRewards(actualGrants);
-            } else if (result.rewardsGranted === undefined) {
-                // Compatibility with the Backend before rewardsGranted is deployed:
-                // completion text is fine, but never invent award amounts.
-                const notice = completionNotice(
-                    wasCompleted,
-                    result.completed,
-                    result.message,
-                    requestedLanguage,
-                    getCurrentLanguage()
-                );
-                if (notice) setSystemMessage(notice);
-                if (result.hiddenCompleted) setHiddenCompleted(true);
             }
 
-            if (actualGrants.length > 0 || (!wasCompleted && result.completed) || result.hiddenCompleted) {
-                // Re-fetch all six stats and their XP from Backend. Only confirmed
-                // numeric increases are shown as level-ups.
+            // Refresh independently from Backend, not from completion flags.
+            // Daily may be incomplete while today's reward is already claimed.
+            setQuestLoading(true);
+            try {
+                const loaded = await refreshDailyQuest();
+                if (!loaded && !await refreshDailyQuest()) {
+                    throw new Error("Quest language changed during refresh");
+                }
+            } catch {
+                setDailyQuest(null);
+                setQuestError("dashboard.questConnection");
+            } finally {
+                setQuestLoading(false);
+            }
+
+            if (actualGrants.length > 0) {
+                // Use confirmed player values for stat level-up notifications.
                 const beforeStats = player?.stats;
                 const refreshLanguage = getCurrentLanguage();
                 try {
@@ -231,9 +233,11 @@ export function DashboardPage() {
                     if (refreshLanguage === getCurrentLanguage()) {
                         setPlayer(updatedPlayer);
                         setError("");
-                    }
-                    if (beforeStats && actualGrants.length > 0) {
-                        setConfirmedStatLevels(confirmedStatIncreases(beforeStats, updatedPlayer.stats));
+                        if (beforeStats) {
+                            setConfirmedStatLevels(
+                                confirmedStatIncreases(beforeStats, updatedPlayer.stats)
+                            );
+                        }
                     }
                 } catch {
                     if (refreshLanguage === getCurrentLanguage()) {
@@ -241,61 +245,85 @@ export function DashboardPage() {
                     }
                 }
             }
-            // A locale switch can refetch before the mutation completes.
-            // Reconcile the current quest after the mutation without resetting progress.
-            if (requestedLanguage !== getCurrentLanguage()) {
-                try {
-                    await refreshDailyQuest();
-                } catch {
-                    setQuestError("dashboard.questConnection");
-                }
-            }
         } catch {
-            setQuestError("dashboard.progressError");
+            // No confirmed HTTP response: the action may already have committed.
+            // Block new actions and offer *explicit* retry of the SAME UUID.
+            setPendingRetry(request);
+            setQuestError("dashboard.progressUncertain");
         } finally {
+            progressInFlight.current = false;
             setUpdatingAction(null);
         }
     }
 
+    function handleQuestProgress(action: string, amount: number) {
+        if (!player || !dailyQuest || editingDaily || progressInFlight.current) return;
+        const previous = pendingRetry ?? readPendingProgress(player.id);
+        if (previous) {
+            setPendingRetry(previous);
+            setQuestError("dashboard.progressUncertain");
+            return;
+        }
+
+        try {
+            const request = newProgressRequest(player.id, action, amount);
+            savePendingProgress(request);
+            setPendingRetry(request);
+            void submitProgress(request);
+        } catch {
+            setQuestError("dashboard.progressIdUnavailable");
+        }
+    }
+
+    function handleRetryProgress() {
+        if (pendingRetry && !progressInFlight.current) {
+            void submitProgress(pendingRetry);
+        }
+    }
+
+    function handleDiscardPending() {
+        if (!pendingRetry || progressInFlight.current) return;
+        // An uncertain POST may already be committed. Never silently
+        // discard it or reinterpret another click as its retry.
+        if (!window.confirm(t("dashboard.discardPendingWarning"))) return;
+        clearPendingProgress(pendingRetry);
+        setPendingRetry(null);
+        setQuestError("");
+        setDailyQuest(null);
+        void handleOpenQuests(); // Read authoritative progress before new actions.
+    }
+
     async function handleSaveDailySettings(
-        targets: Record<string, number>,
-        mode: DailySettingsMode
+        targets: Record<string, number>
     ): Promise<void> {
-        if (updatingAction) {
+        if (progressInFlight.current || pendingRetry) {
             throw new Error(t("dashboard.progressUpdating"));
         }
 
+        const unchanged = dailyQuest && sameDailyTargets(dailyQuest.targets, targets);
         setQuestError("");
 
-        // Если запрос завершится ошибкой, редактор
-        // самостоятельно покажет сообщение.
-        await questApi.updateDailySettings({
-            targets,
-            mode,
-        });
-
-        if (mode === "NOW") {
-            try {
-                // Получаем фактическое состояние с сервера.
-                // Не подменяем его локально.
-                await refreshDailyQuest();
-
-                setSystemMessage({ key: "dashboard.settingsUpdated" });
-            } catch {
-                // PUT уже прошёл успешно.
-                // Нельзя повторно отправлять его только
-                // из-за ошибки последующего GET.
-                setDailyQuest(null);
-
-                setQuestError("dashboard.settingsRefreshFailed");
-            }
-        } else {
-            // Для TOMORROW сегодняшние цели
-            // и прогресс остаются без изменений.
-            setSystemMessage({ key: "dashboard.settingsScheduled" });
-        }
+        // Only targets are sent; successful PUT returns 204 with no body.
+        // On PUT failure the editor remains open to show its save error.
+        await questApi.updateDailySettings({ targets });
 
         setEditingDaily(false);
+        setQuestLoading(true);
+        try {
+            const loaded = await refreshDailyQuest();
+            if (!loaded && !await refreshDailyQuest()) {
+                throw new Error("Quest language changed during refresh");
+            }
+            setSystemMessage({
+                key: unchanged ? "dashboard.settingsUnchanged" : "dashboard.settingsUpdated",
+            });
+        } catch {
+            // PUT already succeeded. Never auto-send it again after GET failure.
+            setDailyQuest(null);
+            setQuestError("dashboard.settingsRefreshFailed");
+        } finally {
+            setQuestLoading(false);
+        }
     }
 
     function handleLogout() {
@@ -376,6 +404,7 @@ export function DashboardPage() {
                     {editingDaily && dailyQuest ? (
                         <DailyQuestSettings
                             targets={dailyQuest.targets}
+                            rewardClaimed={dailyQuest.rewardClaimed}
                             onSave={handleSaveDailySettings}
                             onCancel={() =>
                                 setEditingDaily(false)
@@ -387,6 +416,30 @@ export function DashboardPage() {
                                 <div className="dashboard-page__quest-state">
                                     <span>{t("app.system")}</span>
                                     <p>{t("dashboard.loadingQuest")}</p>
+                                </div>
+                            )}
+
+                            {pendingRetry && !updatingAction && (
+                                <div className="dashboard-page__quest-state" role="alert">
+                                    <span>{t("dashboard.pendingAction")}</span>
+                                    <p>{t("dashboard.pendingActionDetails", {
+                                        action: pendingRetry.action,
+                                        amount: pendingRetry.amount,
+                                    })}</p>
+                                    <div className="dashboard-page__actions">
+                                        <SystemButton
+                                            disabled={questLoading}
+                                            onClick={handleRetryProgress}
+                                        >
+                                            {t("dashboard.retrySameAction")}
+                                        </SystemButton>
+                                        <SystemButton
+                                            disabled={questLoading}
+                                            onClick={handleDiscardPending}
+                                        >
+                                            {t("dashboard.discardPending")}
+                                        </SystemButton>
+                                    </div>
                                 </div>
                             )}
 
@@ -404,6 +457,7 @@ export function DashboardPage() {
                                 <DailyQuestCard
                                     quest={dailyQuest}
                                     updatingAction={updatingAction}
+                                    progressBlocked={pendingRetry !== null || updatingAction !== null}
                                     onProgress={handleQuestProgress}
                                     onEdit={() => {
                                         setQuestError("");
@@ -442,13 +496,6 @@ export function DashboardPage() {
                 }}
             />
 
-            <SystemNotification
-                open={hiddenCompleted && grantedRewards === null}
-                title={t("dashboard.hiddenQuest")}
-                message={t("dashboard.overachiever")}
-                variant="hidden"
-                onClose={() => setHiddenCompleted(false)}
-            />
         </main>
     );
 }
