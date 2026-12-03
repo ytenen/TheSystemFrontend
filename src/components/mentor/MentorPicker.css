@@ -1,0 +1,38 @@
+.mentor-picker {
+    width: min(920px, calc(100% - 32px));
+    max-height: 88vh;
+    padding: clamp(16px, 3vw, 28px);
+    border: 1px solid var(--color-border-bright);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+    box-shadow: var(--glow-system-strong);
+    overflow: auto;
+}
+.mentor-picker::backdrop { background: rgba(0, 0, 0, .72); }
+.mentor-picker__header > span { color: var(--color-system-bright); font-size: .72rem; letter-spacing: .2em; }
+.mentor-picker__header h2 { margin: 8px 0; font-size: clamp(1.2rem, 3vw, 1.8rem); }
+.mentor-picker__header p { color: var(--color-text-secondary); margin: 0 0 20px; line-height: 1.5; }
+.mentor-picker__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mentor-picker__card {
+    --option-accent: #d9b66b;
+    display: flex; flex-direction: column; align-items: stretch;
+    min-width: 0; padding: 0 0 14px; gap: 8px;
+    border: 1px solid var(--color-border); border-radius: 6px;
+    background: var(--color-bg-primary); color: var(--color-text-primary);
+    overflow: hidden; text-align: left; cursor: pointer;
+}
+.mentor-picker__card[data-option="capitano"] { --option-accent: #a7c9ec; }
+.mentor-picker__card[data-option="cha"] { --option-accent: #f3d581; }
+.mentor-picker__card:hover, .mentor-picker__card[aria-pressed="true"] { border-color: var(--option-accent); }
+.mentor-picker__card:focus-visible { outline: 2px solid var(--option-accent); outline-offset: 2px; }
+.mentor-picker__card img { width: 100%; height: clamp(120px, 24vw, 235px); object-fit: cover; object-position: center 38%; display: block; }
+.mentor-picker__card[data-option="cha"] img { object-position: center 17%; }
+.mentor-picker__card strong, .mentor-picker__card span { margin: 0 12px; overflow-wrap: anywhere; }
+.mentor-picker__card strong { color: var(--option-accent); font-size: .98rem; }
+.mentor-picker__card span { color: var(--color-text-secondary); font-size: .78rem; }
+.mentor-picker__actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: 20px; }
+@media (max-width: 620px) {
+    .mentor-picker__cards { grid-template-columns: 1fr; }
+    .mentor-picker__card img { height: 150px; }
+}

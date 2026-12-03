@@ -42,8 +42,8 @@
 
     background: linear-gradient(
             135deg,
-            rgba(56, 189, 248, 0.07),
-            rgba(3, 105, 161, 0.02)
+            rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.07),
+            rgba(var(--mentor-dark-rgb, 3, 105, 161), 0.02)
     );
 }
 
@@ -162,7 +162,7 @@
 
 .daily-settings__target-input:focus {
     border-color: var(--color-system-bright);
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.15);
+    box-shadow: 0 0 12px rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.15);
 }
 
 /* Hide native number spinners */
@@ -184,7 +184,7 @@
     border: 1px solid var(--color-system);
     border-radius: var(--radius-sm);
 
-    background: rgba(56, 189, 248, 0.08);
+    background: rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.08);
     color: var(--color-system-bright);
 
     font-family: inherit;
@@ -200,13 +200,13 @@
 }
 
 .daily-settings__stepper:hover:not(:disabled) {
-    background: rgba(56, 189, 248, 0.16);
+    background: rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.16);
     border-color: var(--color-system-bright);
     box-shadow: var(--glow-system);
 }
 
 .daily-settings__stepper:active:not(:disabled) {
-    background: rgba(56, 189, 248, 0.25);
+    background: rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.25);
 }
 
 .daily-settings__stepper:disabled {

@@ -120,3 +120,22 @@
         width: 125px;
     }
 }
+/* Original full-width profile without a mentor; paired columns only when selected. */
+.dashboard-page__profile-layout { width: 100%; min-width: 0; }
+.dashboard-page__actions--profile { gap: var(--space-sm); flex-wrap: wrap; }
+.dashboard-page[data-mentor] .dashboard-page__profile-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-lg);
+    align-items: start;
+}
+.dashboard-page[data-mentor] .hunter-profile__stats { grid-template-columns: minmax(0, 1fr); }
+.dashboard-page[data-mentor] .hunter-profile__stat { min-height: 0; padding: 8px 12px; }
+.dashboard-page[data-mentor] .hunter-profile__identity-info .hunter-profile__name {
+    font-size: clamp(1.1rem, 2.8vw, 2.2rem);
+}
+.dashboard-page[data-mentor] .hunter-profile__header,
+.dashboard-page[data-mentor] .hunter-profile__identity { gap: var(--space-sm); }
+@media (max-width: 760px) {
+    .dashboard-page[data-mentor] .dashboard-page__profile-layout { grid-template-columns: minmax(0, 1fr); }
+}

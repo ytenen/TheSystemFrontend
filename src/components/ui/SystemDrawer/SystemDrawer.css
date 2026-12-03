@@ -39,13 +39,13 @@
     background:
             linear-gradient(
                     180deg,
-                    rgba(10, 25, 45, 0.98),
-                    rgba(5, 10, 20, 0.99)
+                    rgba(var(--mentor-drawer-high-rgb, 10, 25, 45), 0.98),
+                    rgba(var(--mentor-drawer-low-rgb, 5, 10, 20), 0.99)
             );
 
     box-shadow:
-            -10px 0 40px rgba(56, 189, 248, 0.15),
-            -2px 0 15px rgba(56, 189, 248, 0.15);
+            -10px 0 40px rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.15),
+            -2px 0 15px rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.15);
 
     transform: translateX(100%);
 
@@ -75,7 +75,7 @@
     letter-spacing: 0.2em;
 
     text-shadow:
-            0 0 10px rgba(56, 189, 248, 0.4);
+            0 0 10px rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.4);
 }
 
 .system-drawer__close {
@@ -113,7 +113,7 @@
 
     border-color: var(--color-border);
 
-    background: rgba(56, 189, 248, 0.08);
+    background: rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.08);
 
     box-shadow: var(--glow-system);
 }
