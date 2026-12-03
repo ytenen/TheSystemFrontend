@@ -94,3 +94,17 @@ test("all mentor animations support reduced motion and no prototype quotes or sc
     assert.match(pkg.scripts.predev, /prepare-mentor-assets/);
     assert.match(pkg.scripts.prebuild, /prepare-mentor-assets/);
 });
+
+test("mentor scenes have no manual pause control and Capitano keeps aligned portrait layers in a tall desktop frame", () => {
+    const scene = source("src/components/mentor/MentorScene.tsx");
+    const css = source("src/components/mentor/MentorScene.css");
+    assert.doesNotMatch(scene, /setPaused|data-paused|mentor\.pause|mentor\.resume|mentor-panel__footer/);
+    assert.doesNotMatch(css, /data-paused|mentor-panel__footer/);
+    assert.match(css, /@media \(min-width: 761px\)\s*\{\s*\.capitano-mentor__scene\s*\{[^}]*min-height: clamp\(/);
+    assert.match(css, /\.capitano-mentor__portrait\s*\{[^}]*position: absolute;[^}]*height: 100%;[^}]*aspect-ratio: 1672 \/ 941;[^}]*translateX\(-50%\)/);
+    assert.match(css, /\.capitano-mentor__art\s*\{[^}]*object-fit:contain/);
+    assert.match(css, /prefers-reduced-motion: reduce/);
+    for (const language of ["en", "ru"]) {
+        assert.doesNotMatch(source("src/i18n/" + language + ".ts"), /mentor\.(pause|resume)/);
+    }
+});

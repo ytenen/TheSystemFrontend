@@ -1,8 +1,6 @@
-import { useState } from "react";
 import { useI18n } from "../../i18n/i18n";
 import type { MentorId } from "../../utils/mentorPreference";
 import { MENTORS, mentorAsset } from "./mentorCatalog";
-import { SystemButton } from "../ui/SystemButton/SystemButton";
 import "./MentorScene.css";
 
 function Particles({ count }: { count: number }) {
@@ -12,7 +10,6 @@ function Particles({ count }: { count: number }) {
 /** Original animation layers, without the prototype quote panels and scripts. */
 export function MentorScene({ id }: { id: MentorId }) {
     const { t } = useI18n();
-    const [paused, setPaused] = useState(false);
     const mentor = MENTORS[id];
     const name = t(mentor.name);
 
@@ -22,12 +19,12 @@ export function MentorScene({ id }: { id: MentorId }) {
                 <span>{t("mentor.current")}</span>
                 <h2>{name}</h2>
             </div>
-            <div className={id + "-mentor mentor-scene"} data-paused={paused}>
+            <div className={id + "-mentor mentor-scene"}>
                 {id === "caesar" && (
                     <div className="caesar-mentor__scene">
                         <div className="caesar-mentor__portrait">
                             <img className="caesar-mentor__art" src={mentorAsset(mentor.image)} alt={name} />
-                            {!paused && <img className="caesar-mentor__blink" src={mentorAsset("caesar-blink.png")} alt="" aria-hidden="true" />}
+                            <img className="caesar-mentor__blink" src={mentorAsset("caesar-blink.png")} alt="" aria-hidden="true" />
                         </div>
                         <div className="caesar-mentor__light" aria-hidden="true" />
                         <div className="caesar-mentor__dust" aria-hidden="true"><Particles count={6} /></div>
@@ -52,11 +49,6 @@ export function MentorScene({ id }: { id: MentorId }) {
                         </div>
                     </div>
                 )}
-            </div>
-            <div className="mentor-panel__footer">
-                <SystemButton type="button" aria-pressed={paused} onClick={() => setPaused(value => !value)}>
-                    {t(paused ? "mentor.resume" : "mentor.pause")}
-                </SystemButton>
             </div>
         </section>
     );

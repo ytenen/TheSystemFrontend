@@ -165,7 +165,5 @@ export const en = {
   "mentor.later": "LATER",
   "mentor.cancel": "CANCEL",
   "mentor.change": "MENTOR",
-  "mentor.pause": "PAUSE ANIMATION",
-  "mentor.resume": "RESUME ANIMATION",
   "mentor.storageUnavailable": "Mentor selected for this session only. Local storage is unavailable."
 } as const;

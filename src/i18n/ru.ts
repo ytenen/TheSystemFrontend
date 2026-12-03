@@ -167,7 +167,5 @@ export const ru: Record<keyof typeof en, string> = {
   "mentor.later": "ПОЗЖЕ",
   "mentor.cancel": "ОТМЕНА",
   "mentor.change": "НАСТАВНИК",
-  "mentor.pause": "ОСТАНОВИТЬ АНИМАЦИЮ",
-  "mentor.resume": "ВОЗОБНОВИТЬ АНИМАЦИЮ",
   "mentor.storageUnavailable": "Наставник выбран только на этот сеанс. Локальное хранилище недоступно."
 };

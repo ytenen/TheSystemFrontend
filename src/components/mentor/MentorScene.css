@@ -16,11 +16,9 @@
 @keyframes caesar-camera { from { transform: scale(1.015); } to { transform: scale(1.06) translate(-.5%,.5%); } }
 @keyframes caesar-light { from { opacity: .35; } to { opacity: .8; } }
 @keyframes caesar-dust { 0% { transform: translate(0,0); opacity: 0; } 20%,70% { opacity: .65; } 100% { transform: translate(24px,-350px); opacity: 0; } }
-.caesar-mentor[data-paused="true"] .caesar-mentor__portrait,.caesar-mentor[data-paused="true"] .caesar-mentor__blink,.caesar-mentor[data-paused="true"] .caesar-mentor__light,.caesar-mentor[data-paused="true"] .caesar-mentor__dust i { animation: none; }
 @media (prefers-reduced-motion: reduce) { .caesar-mentor__portrait,.caesar-mentor__blink,.caesar-mentor__light,.caesar-mentor__dust i { animation: none; } }
 
 /* The APNG has its own frame timing; hiding it restores the open-eyed portrait. */
-.caesar-mentor[data-paused="true"] .caesar-mentor__blink { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .caesar-mentor__blink { visibility: hidden; } }
 .capitano-mentor__scene { position:relative; overflow:hidden; background:#101a2b; display:grid; align-items:center; }
 /* Motion stays in separate layers; the artwork is never replaced or warped. */
@@ -154,12 +152,6 @@
   96.6666667% {background-position:100.00000000% 100.00000000%;}
   100% {background-position:0% 0%;}
 }
-.capitano-mentor[data-paused="true"] .capitano-mentor__portrait,
-.capitano-mentor[data-paused="true"] .capitano-mentor__light,
-.capitano-mentor[data-paused="true"] .capitano-mentor__breath i,
-.capitano-mentor[data-paused="true"] .capitano-mentor__snow i { animation: none; }
-.cha-mentor[data-paused="true"] .cha-mentor__blink,
-.cha-mentor[data-paused="true"] .cha-mentor__breathe { animation: none; visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
     .capitano-mentor__portrait, .capitano-mentor__light,
     .capitano-mentor__breath i, .capitano-mentor__snow i { animation: none; }
@@ -174,11 +166,27 @@
 .mentor-panel__heading span { color: var(--color-system-bright); font-size: .68rem; letter-spacing: .18em; }
 .mentor-panel__heading h2 { color: var(--color-text-primary); font-size: 1.35rem; margin: 6px 0 0; }
 .mentor-scene { isolation: isolate; min-width: 0; overflow: hidden; display: grid; }
-.mentor-panel__footer { display: flex; justify-content: flex-end; padding: 12px; border-top: 1px solid var(--color-border); }
 /* Keep each artwork and all of its animation layers at the original aspect ratio. */
 .caesar-mentor__scene { min-height: 0; aspect-ratio: 506 / 504; }
 .caesar-mentor__art, .caesar-mentor__blink { object-fit: contain; object-position: center; }
-.capitano-mentor__portrait { aspect-ratio: 1672 / 941; }
+/* Fill the desktop mentor column with a proportional, center-cropped scene.
+   All animated layers share the same original landscape coordinate system. */
+@media (min-width: 761px) {
+    .capitano-mentor__scene {
+        width: 100%;
+        aspect-ratio: 1672 / 941;
+        min-height: clamp(340px, calc(100vh - 180px), 900px);
+    }
+    .capitano-mentor__portrait {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: auto;
+        height: 100%;
+        aspect-ratio: 1672 / 941;
+        transform: translateX(-50%);
+    }
+}
 .cha-mentor__portrait { max-width: min(100%, 42vh); }
 .cha-mentor__breathe { background-image: url("/mentors/cha-breathe.webp"); }
 .cha-mentor__blink { background-image: url("/mentors/cha-blink.webp"); }
