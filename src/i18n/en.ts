@@ -77,6 +77,7 @@ export const en = {
   "settings.addExercise": "+ ADD EXERCISE",
   "dashboard.progressUncertain": "The action may already have reached the server. Retry the same action before entering a new one.",
   "dashboard.progressIdUnavailable": "Could not create a secure action ID. Progress was not sent.",
+  "dashboard.progressRetryExpired": "This pending action is too old for a safe retry. Check today's server progress and explicitly discard the old request before entering a new one.",
   "dashboard.pendingAction": "ACTION AWAITING CONFIRMATION",
   "dashboard.pendingActionDetails": "{{action}} +{{amount}}. The server may have applied this action already.",
   "dashboard.retrySameAction": "RETRY SAME ACTION",
