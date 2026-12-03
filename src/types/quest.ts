@@ -13,14 +13,21 @@ export interface Quest {
     targets: Record<string, number>;
     progress: Record<string, number>;
     expReward: number;
-    /** Actual stat XP rewards from the quest API, not estimated on the client. */
     statXpRewards?: StatXpRewards;
+    /** Completion of current objectives, independent from today's reward grant. */
     completed: boolean;
+    /** Backend ledger state for the current game period. */
+    rewardClaimed: boolean;
+    rewardAvailable: boolean;
+    /** Authoritative game-day date (YYYY-MM-DD) from Backend. */
+    periodKey: string;
 }
 
 export interface ProgressRequest {
     action: string;
     amount: number;
+    /** Reuse unchanged when explicitly retrying an uncertain request. */
+    requestId: string;
 }
 
 export interface ProgressResponse {
@@ -28,13 +35,10 @@ export interface ProgressResponse {
     completed: boolean;
     hiddenCompleted: boolean;
     message: string;
-    /** Only the Backend may report rewards actually granted by this request. */
-    rewardsGranted?: QuestRewardGrant[];
+    /** Sole source for notifications of actually granted rewards. */
+    rewardsGranted: QuestRewardGrant[];
 }
-
-export type DailySettingsMode = "NOW" | "TOMORROW";
 
 export interface UpdateDailySettingsRequest {
     targets: Record<string, number>;
-    mode: DailySettingsMode;
 }
