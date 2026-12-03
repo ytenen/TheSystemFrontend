@@ -417,7 +417,7 @@ export function DashboardPage() {
                         />
                     ) : (
                         <>
-                            {questLoading && (
+                            {questLoading && !dailyQuest && (
                                 <div className="dashboard-page__quest-state">
                                     <span>{t("app.system")}</span>
                                     <p>{t("dashboard.loadingQuest")}</p>
@@ -460,7 +460,7 @@ export function DashboardPage() {
                                 </div>
                             )}
 
-                            {!questLoading && dailyQuest && (
+                            {dailyQuest && (
                                 <DailyQuestCard
                                     quest={dailyQuest}
                                     updatingAction={updatingAction}
