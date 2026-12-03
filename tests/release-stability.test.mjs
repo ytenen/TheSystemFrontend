@@ -56,12 +56,14 @@ test("notification timeout is unaffected by unstable onClose callbacks", () => {
     assert.doesNotMatch(component, /\[open, duration, onClose\]/);
 });
 
-test("release API contracts preserve NOW/TOMORROW and backend-owned reward values", () => {
+test("release API contracts use immediate Daily settings and backend-owned reward values", () => {
     const quests = source("src/types/quest.ts");
     const player = source("src/types/player.ts");
     const api = source("src/api/questApi.ts");
-    assert.match(quests, /"NOW"\s*\|\s*"TOMORROW"/);
-    assert.match(quests, /rewardsGranted\?/);
+    assert.doesNotMatch(quests, /TOMORROW|DailySettingsMode/);
+    assert.match(quests, /rewardClaimed:/);
+    assert.match(quests, /rewardAvailable:/);
+    assert.match(quests, /rewardsGranted:/);
     assert.match(quests, /statXpRewards\?/);
     assert.match(player, /statProgress\?/);
     assert.match(api, /\/api\/quests\/daily\/settings/);

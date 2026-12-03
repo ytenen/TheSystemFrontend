@@ -131,6 +131,36 @@
     letter-spacing: 0.12em;
 }
 
+.daily-quest__status--pending {
+    color: var(--color-system-bright);
+    border-color: var(--color-border);
+    background: rgba(56, 189, 248, 0.06);
+}
+
+.daily-quest__reward-state {
+    display: block;
+    margin-top: 8px;
+    color: var(--color-system-bright);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.daily-quest__reward-explanation {
+    margin: 6px 0 0;
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+.daily-quest__period {
+    display: block;
+    margin-top: 6px;
+    color: var(--color-text-secondary);
+    font-size: 0.67rem;
+    font-variant-numeric: tabular-nums;
+}
+
 /* =========================
    ARROW
    ========================= */
@@ -173,7 +203,7 @@
 
 /* Rewards stay visible in collapsed and expanded states. */
 .daily-quest__reward-summary {
-    padding: 0 var(--space-lg) var(--space-md);
+    padding: var(--space-sm) var(--space-lg) var(--space-md);
     min-width: 0;
 }
 
@@ -469,7 +499,7 @@
     }
 
     .daily-quest__reward-summary {
-        padding: 0 var(--space-md) var(--space-md);
+        padding: var(--space-sm) var(--space-md) var(--space-md);
     }
 
     .daily-quest__body-inner {

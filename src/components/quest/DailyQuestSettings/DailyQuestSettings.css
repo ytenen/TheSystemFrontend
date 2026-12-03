@@ -80,127 +80,12 @@
     cursor: not-allowed;
 }
 
-.daily-settings__mode {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-
-    padding: var(--space-md);
-    border: 1px solid var(--color-border);
-    background: rgba(56, 189, 248, 0.03);
-}
-
-.daily-settings__mode h4 {
+.daily-settings__immediate {
     margin: 0;
-    color: var(--color-system-bright);
-    font-size: 0.7rem;
-    letter-spacing: 0.15em;
-}
-
-.daily-settings__mode label {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-
     color: var(--color-text-secondary);
     font-size: 0.78rem;
     line-height: 1.5;
-    cursor: pointer;
 }
-
-
-/* CUSTOM MODE SELECTOR */
-
-.daily-settings__mode label {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-
-    padding: 14px;
-
-    border: 1px solid var(--color-border);
-    background: rgba(56, 189, 248, 0.025);
-
-    color: var(--color-text-secondary);
-
-    cursor: pointer;
-
-    transition:
-            border-color var(--transition-fast),
-            background var(--transition-fast),
-            box-shadow var(--transition-fast);
-}
-
-.daily-settings__mode label:hover {
-    border-color: var(--color-border-bright);
-    background: rgba(56, 189, 248, 0.07);
-}
-
-.daily-settings__mode label:has(input:checked) {
-    border-color: var(--color-system-bright);
-    background: rgba(56, 189, 248, 0.1);
-
-    box-shadow:
-            inset 0 0 12px rgba(56, 189, 248, 0.04),
-            0 0 12px rgba(56, 189, 248, 0.08);
-
-    color: var(--color-text-primary);
-}
-
-.daily-settings__mode input[type="radio"] {
-    appearance: none;
-    -webkit-appearance: none;
-
-    flex-shrink: 0;
-
-    width: 18px;
-    height: 18px;
-    margin: 0;
-
-    border: 2px solid var(--color-border-bright);
-    border-radius: 50%;
-
-    background: transparent;
-
-    display: grid;
-    place-content: center;
-
-    cursor: pointer;
-}
-
-.daily-settings__mode input[type="radio"]::before {
-    content: "";
-
-    width: 8px;
-    height: 8px;
-
-    border-radius: 50%;
-    background: var(--color-system-bright);
-
-    transform: scale(0);
-
-    transition: transform var(--transition-fast);
-}
-
-.daily-settings__mode input[type="radio"]:checked {
-    border-color: var(--color-system-bright);
-    box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
-}
-
-.daily-settings__mode input[type="radio"]:checked::before {
-    transform: scale(1);
-}
-
-.daily-settings__mode label:focus-within {
-    outline: 2px solid var(--color-system-bright);
-    outline-offset: 2px;
-}
-
-.daily-settings__mode label:has(input:disabled) {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
 
 .daily-settings__warning {
     margin: 0;
