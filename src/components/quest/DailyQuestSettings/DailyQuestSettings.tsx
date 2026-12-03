@@ -6,8 +6,7 @@ import type { TranslationKey } from "../../../i18n/i18n";
 import { SystemButton } from "../../ui/SystemButton/SystemButton";
 import "./DailyQuestSettings.css";
 import { SystemInput } from "../../ui/SystemInput/SystemInput";
-
-type UpdateMode = "NOW" | "TOMORROW";
+import { dailyEditWarning } from "../../../utils/dailyLifecycle";
 
 interface Exercise {
     id: number;
@@ -17,15 +16,14 @@ interface Exercise {
 
 interface DailyQuestSettingsProps {
     targets: Record<string, number>;
-    onSave: (
-        targets: Record<string, number>,
-        mode: UpdateMode
-    ) => Promise<void>;
+    rewardClaimed: boolean;
+    onSave: (targets: Record<string, number>) => Promise<void>;
     onCancel: () => void;
 }
 
 export function DailyQuestSettings({
                                        targets,
+                                       rewardClaimed,
                                        onSave,
                                        onCancel,
                                    }: DailyQuestSettingsProps) {
@@ -43,7 +41,6 @@ export function DailyQuestSettings({
             )
     );
 
-    const [mode, setMode] = useState<UpdateMode>("TOMORROW");
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<TranslationKey | "">("");
 
@@ -165,6 +162,24 @@ export function DailyQuestSettings({
         return Object.fromEntries(entries);
     }
 
+    // Preview only valid, uniquely named targets; warning is never based on field order.
+    const previewEntries = exercises.map(exercise =>
+        [exercise.action.trim(), Number(exercise.target)] as const
+    );
+    const previewValid = previewEntries.length >= 1 &&
+        previewEntries.every(([action, target]) =>
+            action.length >= 1 && action.length <= 100 &&
+            Number.isInteger(target) && target >= 1 && target <= 100000
+        ) &&
+        new Set(previewEntries.map(([action]) => action)).size === previewEntries.length;
+    const warning = previewValid
+        ? dailyEditWarning(
+            targets,
+            Object.fromEntries(previewEntries),
+            rewardClaimed
+        )
+        : null;
+
     async function handleSave() {
         if (saving) return;
 
@@ -176,7 +191,7 @@ export function DailyQuestSettings({
         setError("");
 
         try {
-            await onSave(validatedTargets, mode);
+            await onSave(validatedTargets);
         } catch {
             setError("settings.saveFailed");
         } finally {
@@ -285,37 +300,13 @@ export function DailyQuestSettings({
                 {t("settings.addExercise")}
             </SystemButton>
 
-            <div className="daily-settings__mode">
-                <h4>{t("settings.apply")}</h4>
+            <p className="daily-settings__immediate">
+                {t("settings.immediate")}
+            </p>
 
-                <label>
-                    <input
-                        type="radio"
-                        name="daily-settings-mode"
-                        value="NOW"
-                        checked={mode === "NOW"}
-                        disabled={saving}
-                        onChange={() => setMode("NOW")}
-                    />
-                    {t("settings.now")}
-                </label>
-
-                <label>
-                    <input
-                        type="radio"
-                        name="daily-settings-mode"
-                        value="TOMORROW"
-                        checked={mode === "TOMORROW"}
-                        disabled={saving}
-                        onChange={() => setMode("TOMORROW")}
-                    />
-                    {t("settings.tomorrow")}
-                </label>
-            </div>
-
-            {mode === "NOW" && (
-                <p className="daily-settings__warning">
-                    {t("settings.warning")}
+            {warning && (
+                <p className="daily-settings__warning" role="status" aria-live="polite">
+                    {t(warning)}
                 </p>
             )}
 
