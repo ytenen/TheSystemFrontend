@@ -64,7 +64,7 @@ export function DashboardPage() {
     const [pendingRetry, setPendingRetry] = useState<PendingProgressRequest | null>(null);
     const progressInFlight = useRef(false);
 
-    // Keep an uncertain requestId across refreshes in both Web and Tauri.
+    // Keep an uncertain requestId across restarts in both Web and Tauri.
     // Key by authenticated player ID so another account cannot replay it.
     useEffect(() => {
         if (player?.id) {
