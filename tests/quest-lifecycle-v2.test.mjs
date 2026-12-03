@@ -7,6 +7,7 @@ import {
     readPendingProgress,
     savePendingProgress,
     clearPendingProgress,
+    canRetryPending,
 } from "../src/utils/dailyProgressRequests.ts";
 import { getGameTimeZone, validGameTimeZone } from "../src/api/gameTimeZone.ts";
 
@@ -70,6 +71,18 @@ test("uncertain POST preserves the original UUID and exact payload until explici
         if (originalStorage === undefined) delete globalThis.localStorage;
         else globalThis.localStorage = originalStorage;
     }
+});
+
+test("an uncertain request older than the server's 90-day retention cannot be replayed", () => {
+    const item = newProgressRequest(7, "pushups", 10);
+    const now = item.createdAt;
+    assert.equal(canRetryPending(item, now), true);
+    assert.equal(canRetryPending(item, now + 79 * 24 * 60 * 60 * 1000), true);
+    assert.equal(canRetryPending(item, now + 81 * 24 * 60 * 60 * 1000), false);
+    assert.equal(canRetryPending(item, now - 1000), false);
+    const dashboard = read("src/pages/DashboardPage/DashboardPage.tsx");
+    assert.match(dashboard, /!canRetryPending\(pendingRetry\)/);
+    assert.match(dashboard, /dashboard\.progressRetryExpired/);
 });
 
 test("malformed cached requests cannot be replayed", () => {
