@@ -31,6 +31,7 @@ import {
     readPendingProgress,
     savePendingProgress,
     clearPendingProgress,
+    canRetryPending,
 } from "../../utils/dailyProgressRequests";
 import type { PendingProgressRequest } from "../../utils/dailyProgressRequests";
 
@@ -277,6 +278,10 @@ export function DashboardPage() {
 
     function handleRetryProgress() {
         if (pendingRetry && !progressInFlight.current) {
+            if (!canRetryPending(pendingRetry)) {
+                setQuestError("dashboard.progressRetryExpired");
+                return;
+            }
             void submitProgress(pendingRetry);
         }
     }
