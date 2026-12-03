@@ -13,7 +13,7 @@ interface DailyQuestCardProps {
     onEdit: () => void;
 }
 
-const knownExercises: Record<string, TranslationKey> = {
+export const knownExercises: Record<string, TranslationKey> = {
     pushups: "exercise.pushups",
     squats: "exercise.squats",
     plank: "exercise.plank",
@@ -51,7 +51,7 @@ export function DailyQuestCard({
     function handleAddAmount(action: string) {
         const amount = Number(amounts[action]);
 
-        if (!Number.isInteger(amount) || amount <= 0) {
+        if (!Number.isSafeInteger(amount) || amount <= 0) {
             return;
         }
 
