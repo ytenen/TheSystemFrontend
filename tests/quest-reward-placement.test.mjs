@@ -23,26 +23,26 @@ test("reward summary has mobile-safe spacing and wrapping", () => {
 });
 
 test("reward badges have breathing room below the header on desktop and mobile", () => {
-    assert.match(styles, /\\.daily-quest__reward-summary\\s*\\{\\s*padding:\\s*var\\(--space-sm\\) var\\(--space-lg\\) var\\(--space-md\\)/);
-    assert.match(styles, /@media \\(max-width:\\s*520px\\)[\\s\\S]*?\\.daily-quest__reward-summary\\s*\\{\\s*padding:\\s*var\\(--space-sm\\) var\\(--space-md\\) var\\(--space-md\\)/);
+    assert.match(styles, /\.daily-quest__reward-summary\s*\{\s*padding:\s*var\(--space-sm\) var\(--space-lg\) var\(--space-md\)/);
+    assert.match(styles, /@media \(max-width:\s*520px\)[\s\S]*?\.daily-quest__reward-summary\s*\{\s*padding:\s*var\(--space-sm\) var\(--space-md\) var\(--space-md\)/);
 });
 
 test("refreshing Daily progress preserves the mounted expanded card", () => {
     const dashboard = readFileSync(new URL("../src/pages/DashboardPage/DashboardPage.tsx", import.meta.url), "utf8");
 
     // The card's expanded state is local: hiding it during a GET resets that state.
-    assert.match(source, /const \\[expanded, setExpanded\\] = useState\\(false\\)/);
-    assert.match(dashboard, /\\{dailyQuest && \\(\\s*<DailyQuestCard/);
-    assert.doesNotMatch(dashboard, /\\{!questLoading && dailyQuest && \\(/);
+    assert.match(source, /const \[expanded, setExpanded\] = useState\(false\)/);
+    assert.match(dashboard, /\{dailyQuest && \(\s*<DailyQuestCard/);
+    assert.doesNotMatch(dashboard, /\{!questLoading && dailyQuest && \(/);
 
     // A loading label should appear only when there is no quest to keep visible.
-    assert.match(dashboard, /\\{questLoading && !dailyQuest && \\(/);
+    assert.match(dashboard, /\{questLoading && !dailyQuest && \(/);
 
     // Still refetch authoritative state from Backend after a confirmed POST.
     const progressFlow = dashboard.slice(
         dashboard.indexOf("async function submitProgress("),
         dashboard.indexOf("function handleQuestProgress(")
     );
-    assert.match(progressFlow, /await questApi\\.updateDailyProgress/);
-    assert.match(progressFlow, /await refreshDailyQuest\\(\\)/);
+    assert.match(progressFlow, /await questApi\.updateDailyProgress/);
+    assert.match(progressFlow, /await refreshDailyQuest\(\)/);
 });
