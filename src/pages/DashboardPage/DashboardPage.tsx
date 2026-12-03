@@ -19,7 +19,7 @@ import { SystemNotification } from "../../components/ui/SystemNotification/Syste
 import { LanguageSwitcher } from "../../components/ui/LanguageSwitcher/LanguageSwitcher";
 
 import { HunterProfile } from "../../components/player/HunterProfile/HunterProfile";
-import { DailyQuestCard } from "../../components/quest/DailyQuestCard/DailyQuestCard";
+import { DailyQuestCard, knownExercises } from "../../components/quest/DailyQuestCard/DailyQuestCard";
 import { DailyQuestSettings } from "../../components/quest/DailyQuestSettings/DailyQuestSettings";
 import { QuestRewardSummary } from "../../components/quest/QuestRewardTags/QuestRewardSummary";
 import { confirmedStatIncreases, usableRewards } from "../../utils/statExperience";
@@ -423,7 +423,9 @@ export function DashboardPage() {
                                 <div className="dashboard-page__quest-state" role="alert">
                                     <span>{t("dashboard.pendingAction")}</span>
                                     <p>{t("dashboard.pendingActionDetails", {
-                                        action: pendingRetry.action,
+                                        action: knownExercises[pendingRetry.action]
+                                            ? t(knownExercises[pendingRetry.action])
+                                            : pendingRetry.action,
                                         amount: pendingRetry.amount,
                                     })}</p>
                                     <div className="dashboard-page__actions">
