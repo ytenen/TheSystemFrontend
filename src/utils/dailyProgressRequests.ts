@@ -23,7 +23,7 @@ export function newProgressRequest(
     // getRandomValues is available in WebViews even when randomUUID is
     // restricted to secure contexts. Never use Math.random for request IDs.
     const cryptoApi = globalThis.crypto;
-    let requestId = cryptoApi?.randomUUID?.();
+    let requestId: string | undefined = cryptoApi?.randomUUID?.();
     if (!requestId && cryptoApi?.getRandomValues) {
         const bytes = cryptoApi.getRandomValues(new Uint8Array(16));
         bytes[6] = (bytes[6] & 0x0f) | 0x40;
