@@ -48,10 +48,10 @@ test("new user actions create distinct RFC4122 UUIDs", () => {
     assert.throws(() => newProgressRequest(7, "pushups", 1.5));
 });
 
-test("uncertain POST preserves the original UUID and exact payload until explicit retry", () => {
+test("uncertain POST preserves the original UUID and exact payload until explicit retry even after app restart", () => {
     const entries = new Map();
-    const originalStorage = globalThis.sessionStorage;
-    globalThis.sessionStorage = {
+    const originalStorage = globalThis.localStorage;
+    globalThis.localStorage = {
         setItem: (key, value) => entries.set(key, value),
         getItem: key => entries.get(key) ?? null,
         removeItem: key => entries.delete(key),
@@ -67,22 +67,22 @@ test("uncertain POST preserves the original UUID and exact payload until explici
         clearPendingProgress(original);
         assert.equal(readPendingProgress(42), null);
     } finally {
-        if (originalStorage === undefined) delete globalThis.sessionStorage;
-        else globalThis.sessionStorage = originalStorage;
+        if (originalStorage === undefined) delete globalThis.localStorage;
+        else globalThis.localStorage = originalStorage;
     }
 });
 
 test("malformed cached requests cannot be replayed", () => {
-    const originalStorage = globalThis.sessionStorage;
-    globalThis.sessionStorage = {
+    const originalStorage = globalThis.localStorage;
+    globalThis.localStorage = {
         getItem: () => JSON.stringify({ playerId: 7, action: "pushups", amount: 10, requestId: "NOT_UUID" }),
         removeItem: () => {},
     };
     try {
         assert.equal(readPendingProgress(7), null);
     } finally {
-        if (originalStorage === undefined) delete globalThis.sessionStorage;
-        else globalThis.sessionStorage = originalStorage;
+        if (originalStorage === undefined) delete globalThis.localStorage;
+        else globalThis.localStorage = originalStorage;
     }
 });
 
