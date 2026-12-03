@@ -79,6 +79,7 @@ export const ru: Record<keyof typeof en, string> = {
   "settings.addExercise": "+ ДОБАВИТЬ УПРАЖНЕНИЕ",
   "dashboard.progressUncertain": "Результат действия неизвестен: сервер мог уже принять прогресс. Повторите исходное действие с тем же ID перед отправкой нового.",
   "dashboard.progressIdUnavailable": "Не удалось создать защищённый ID действия. Прогресс не отправлен.",
+  "dashboard.progressRetryExpired": "Срок безопасного повтора этого действия истёк. Проверьте текущий прогресс на сервере и явно отмените старый запрос перед новым действием.",
   "dashboard.pendingAction": "ДЕЙСТВИЕ ОЖИДАЕТ ПОДТВЕРЖДЕНИЯ",
   "dashboard.pendingActionDetails": "{{action}} +{{amount}}. Сервер мог уже учесть это действие.",
   "dashboard.retrySameAction": "ПОВТОРИТЬ ТО ЖЕ ДЕЙСТВИЕ",
