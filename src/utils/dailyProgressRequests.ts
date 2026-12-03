@@ -42,7 +42,7 @@ export function newProgressRequest(
 
 export function readPendingProgress(playerId: number): PendingProgressRequest | null {
     try {
-        const raw = sessionStorage.getItem(storageKey(playerId));
+        const raw = localStorage.getItem(storageKey(playerId));
         if (!raw) return null;
         const item: unknown = JSON.parse(raw);
         if (!item || typeof item !== "object") return null;
@@ -58,10 +58,10 @@ export function readPendingProgress(playerId: number): PendingProgressRequest | 
     }
 }
 
-/** Cache before POST: after a network error or reload, retry the same UUID. */
+/** Cache before POST: after a network error, reload or desktop restart, retry the same UUID. */
 export function savePendingProgress(item: PendingProgressRequest): void {
     try {
-        sessionStorage.setItem(storageKey(item.playerId), JSON.stringify(item));
+        localStorage.setItem(storageKey(item.playerId), JSON.stringify(item));
     } catch {
         // In-memory React state still blocks duplicate clicks when storage is disabled.
     }
@@ -71,7 +71,7 @@ export function savePendingProgress(item: PendingProgressRequest): void {
 export function clearPendingProgress(item: PendingProgressRequest): void {
     try {
         if (readPendingProgress(item.playerId)?.requestId === item.requestId) {
-            sessionStorage.removeItem(storageKey(item.playerId));
+            localStorage.removeItem(storageKey(item.playerId));
         }
     } catch {
         // Storage is optional.
