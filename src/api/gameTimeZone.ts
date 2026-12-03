@@ -1,13 +1,17 @@
-/** Send only a validated IANA timezone; Backend uses its pinned zone otherwise. */
+/** Validate an IANA timezone; unsupported local abbreviations are omitted. */
+export function validGameTimeZone(value: unknown): string | null {
+    if (typeof value !== "string" || !value || value !== value.trim()) return null;
+    try {
+        new Intl.DateTimeFormat("en-US", { timeZone: value });
+        return value;
+    } catch {
+        return null;
+    }
+}
+
 export function getGameTimeZone(): string | null {
     try {
-        const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        if (typeof zone !== "string" || !zone || zone !== zone.trim()) {
-            return null;
-        }
-        // Throws for unrecognized names, including arbitrary local abbreviations.
-        new Intl.DateTimeFormat("en-US", { timeZone: zone });
-        return zone;
+        return validGameTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
     } catch {
         return null;
     }
