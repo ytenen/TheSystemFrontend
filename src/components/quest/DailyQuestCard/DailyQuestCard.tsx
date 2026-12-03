@@ -8,6 +8,7 @@ import "./DailyQuestCard.css";
 interface DailyQuestCardProps {
     quest: Quest;
     updatingAction?: string | null;
+    progressBlocked?: boolean;
     onProgress: (action: string, amount: number) => void;
     onEdit: () => void;
 }
@@ -26,6 +27,7 @@ const knownExercises: Record<string, TranslationKey> = {
 export function DailyQuestCard({
                                    quest,
                                    updatingAction,
+                                   progressBlocked = false,
                                    onProgress,
                                     onEdit,
                                }: DailyQuestCardProps) {
@@ -87,11 +89,9 @@ export function DailyQuestCard({
                 </div>
 
                 <div className="daily-quest__toggle-right">
-                    {quest.completed && (
-                        <span className="daily-quest__status">
-              {t("quest.complete")}
-            </span>
-                    )}
+                    <span className={`daily-quest__status${quest.completed ? "" : " daily-quest__status--pending"}`}>
+                        {quest.completed ? t("quest.complete") : t("quest.inProgress")}
+                    </span>
 
 
 
@@ -109,6 +109,21 @@ export function DailyQuestCard({
 
             <div className="daily-quest__reward-summary">
                 <QuestRewardTags expReward={quest.expReward} statXpRewards={quest.statXpRewards} />
+                <span className="daily-quest__reward-state" role="status">
+                    {quest.rewardClaimed
+                        ? t("quest.rewardClaimed")
+                        : quest.rewardAvailable
+                            ? t("quest.rewardAvailable")
+                            : t("quest.rewardUnavailable")}
+                </span>
+                {quest.rewardClaimed && !quest.completed && (
+                    <p className="daily-quest__reward-explanation">
+                        {t("quest.noSecondReward")}
+                    </p>
+                )}
+                <span className="daily-quest__period">
+                    {t("quest.period", { date: quest.periodKey })}
+                </span>
             </div>
 
             <div
@@ -138,6 +153,7 @@ export function DailyQuestCard({
 
                                 const updating =
                                     updatingAction === action;
+                                const controlsDisabled = progressBlocked || updating;
 
                                 const inputValue =
                                     amounts[action] ?? "";
@@ -170,7 +186,7 @@ export function DailyQuestCard({
                                             <button
                                                 className="daily-quest__add"
                                                 type="button"
-                                                disabled={updating}
+                                                disabled={controlsDisabled}
                                                 onClick={() =>
                                                     onProgress(action, 1)
                                                 }
@@ -207,8 +223,9 @@ export function DailyQuestCard({
                                                 className="daily-quest__submit"
                                                 type="button"
                                                 disabled={
-                                                    updating ||
+                                                    controlsDisabled ||
                                                     !inputValue ||
+                                                    !Number.isSafeInteger(Number(inputValue)) ||
                                                     Number(inputValue) <= 0
                                                 }
                                                 onClick={() =>
@@ -228,7 +245,7 @@ export function DailyQuestCard({
                         <button
                             className="daily-quest__edit-button"
                             type="button"
-                            disabled={updatingAction !== null && updatingAction !== undefined}
+                            disabled={progressBlocked || (updatingAction !== null && updatingAction !== undefined)}
                             onClick={onEdit}
                         >
                             {t("quest.edit")}
