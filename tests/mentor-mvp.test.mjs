@@ -54,6 +54,7 @@ test("source art and animation layers retain exact original bytes", () => {
         "caesar.webp": "ca00f30703b791fb9f1d4b495134168995b1274a",
         "caesar-blink.png": "86928fed6fd1b7482990cb9d2658cc8baa092c7a",
         "capitano.webp": "2764d1284fc98921a5e03edd1cf3ebdc68f3e707",
+        "capitano-wide.webp": "90b252b6d61e60fe6910fff1f7b29c869b538410",
         "capitano-breath.png": "f7601ae2cfc9efbce5b4a2b39c0d26f59f563929",
         "cha.webp": "7482819148948bdf60380e3423a21e9df5021537",
         "cha-blink.webp": "2436d18f99f6adf86a49e2b327796b1d5aacfc26",
@@ -70,7 +71,8 @@ test("only selected mentors activate paired layout and scoped themes", () => {
     const themes = source("src/styles/mentorThemes.css");
     assert.match(dashboard, /setMentorPickerOpen\(choice === null\)/);
     assert.match(dashboard, /data-mentor=\{activeMentor \?\? undefined\}/);
-    assert.match(dashboard, /activeMentor && <MentorScene/);
+    assert.match(dashboard, /activeMentor && activeMentor !== "capitano" && <MentorScene/);
+    assert.match(dashboard, /activeMentor === "capitano" && <CapitanoBackground/);
     assert.match(css, /\[data-mentor\] \.hunter-profile__stats \{ grid-template-columns: minmax\(0, 1fr\)/);
     for (const id of ["caesar", "capitano", "cha"]) assert.ok(themes.includes('data-mentor="' + id + '"'));
     assert.doesNotMatch(themes, /:root/);
@@ -95,16 +97,32 @@ test("all mentor animations support reduced motion and no prototype quotes or sc
     assert.match(pkg.scripts.prebuild, /prepare-mentor-assets/);
 });
 
-test("mentor scenes have no manual pause control and Capitano keeps aligned portrait layers in a tall desktop frame", () => {
+test("mentor scenes have no manual pause control and Capitano has an aligned wide background", () => {
     const scene = source("src/components/mentor/MentorScene.tsx");
     const css = source("src/components/mentor/MentorScene.css");
     assert.doesNotMatch(scene, /setPaused|data-paused|mentor\.pause|mentor\.resume|mentor-panel__footer/);
     assert.doesNotMatch(css, /data-paused|mentor-panel__footer/);
-    assert.match(css, /@media \(min-width: 761px\)\s*\{\s*\.capitano-mentor__scene\s*\{[^}]*min-height: clamp\(/);
-    assert.match(css, /\.capitano-mentor__portrait\s*\{[^}]*position: absolute;[^}]*height: 100%;[^}]*aspect-ratio: 1672 \/ 941;[^}]*translateX\(-50%\)/);
     assert.match(css, /\.capitano-mentor__art\s*\{[^}]*object-fit:contain/);
     assert.match(css, /prefers-reduced-motion: reduce/);
     for (const language of ["en", "ru"]) {
         assert.doesNotMatch(source("src/i18n/" + language + ".ts"), /mentor\.(pause|resume)/);
     }
+});
+
+test("Capitano wide hall reserves a safe right-side UI and cleans up decorative motion", () => {
+    const css = source("src/components/mentor/MentorScene.css");
+    const layout = source("src/pages/DashboardPage/DashboardPage.css");
+    const component = source("src/components/mentor/CapitanoBackground.tsx");
+    const motion = source("src/components/mentor/capitanoEnvironment.ts");
+    assert.match(css, /\.capitano-background\s*\{[^}]*position: fixed;[^}]*z-index: -1/);
+    assert.match(css, /width: max\(100%, 177\.683vh\)/);
+    assert.match(layout, /width: min\(680px, calc\(100vw - max\(52vw, 92\.4vh\) - 24px\)\)/);
+    assert.match(css, /left:25\.0%; top:34\.8%; width:6\.8%/);
+    assert.match(component, /return startEnvironmentMotion\(image, layer\)/);
+    assert.match(component, /capitano-wide\.webp/);
+    assert.match(motion, /cancelAnimationFrame\(raf\)/);
+    assert.match(motion, /removeEventListener\("change", start\)/);
+    assert.match(motion, /prefers-reduced-motion/);
+    assert.equal((motion.match(/"kind": "flag"/g) ?? []).length, 6);
+    assert.equal((motion.match(/"kind": "fire"/g) ?? []).length, 11);
 });

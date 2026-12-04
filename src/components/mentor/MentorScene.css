@@ -27,7 +27,7 @@
 .capitano-mentor__breath { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
 /* Short, diffuse condensation cloud: layers expand around the mouth rather than forming a jet. */
 .capitano-mentor__breath i {
-  position:absolute; display:block; left:44.4%; top:31.5%; width:10.5%; aspect-ratio:1;
+  position:absolute; display:block; left:25.0%; top:34.8%; width:6.8%; aspect-ratio:1;
   background:url('/mentors/capitano-breath.png') center/100% 100% no-repeat;
   transform-origin:50% 50%; opacity:0;
   --dx:30%; --dy:-23%; --turn:0deg; --strength:.34;
@@ -169,27 +169,39 @@
 /* Keep each artwork and all of its animation layers at the original aspect ratio. */
 .caesar-mentor__scene { min-height: 0; aspect-ratio: 506 / 504; }
 .caesar-mentor__art, .caesar-mentor__blink { object-fit: contain; object-position: center; }
-/* Fill the desktop mentor column with a proportional, center-cropped scene.
-   All animated layers share the same original landscape coordinate system. */
-@media (min-width: 761px) {
-    .capitano-mentor__scene {
-        width: 100%;
-        aspect-ratio: 1672 / 941;
-        min-height: clamp(340px, calc(100vh - 180px), 900px);
-    }
-    .capitano-mentor__portrait {
-        position: absolute;
-        top: 0;
-        left: 50%;
-        width: auto;
-        height: 100%;
-        aspect-ratio: 1672 / 941;
-        transform: translateX(-50%);
-    }
-}
 .cha-mentor__portrait { max-width: min(100%, 42vh); }
 .cha-mentor__breathe { background-image: url("/mentors/cha-breathe.webp"); }
 .cha-mentor__blink { background-image: url("/mentors/cha-blink.webp"); }
 @media (max-width: 760px) {
     .cha-mentor__portrait { max-width: min(100%, 360px); }
+}
+
+/* Wide hall: one coordinate space for art, canvas patches and CSS particles. */
+.capitano-background {
+    width: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    margin-bottom: var(--space-lg);
+    background: #101a2b;
+}
+.capitano-mentor__environment {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+@media (min-width: 1050px) and (min-aspect-ratio: 7/5) {
+    .capitano-background {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        margin: 0;
+    }
+    .capitano-background .capitano-mentor__portrait {
+        width: max(100%, 177.683vh);
+        aspect-ratio: 1672 / 941;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .capitano-mentor__environment { display: none; }
 }

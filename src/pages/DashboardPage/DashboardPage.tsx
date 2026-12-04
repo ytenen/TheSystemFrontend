@@ -37,6 +37,7 @@ import type { PendingProgressRequest } from "../../utils/dailyProgressRequests";
 
 import { MentorPicker } from "../../components/mentor/MentorPicker";
 import { MentorScene } from "../../components/mentor/MentorScene";
+import { CapitanoBackground } from "../../components/mentor/CapitanoBackground";
 import { isMentorId, readMentorChoice, saveMentorChoice } from "../../utils/mentorPreference";
 import type { MentorChoice } from "../../utils/mentorPreference";
 import "../../styles/mentorThemes.css";
@@ -395,6 +396,7 @@ export function DashboardPage() {
 
     return (
         <main className="dashboard-page" data-mentor={activeMentor ?? undefined}>
+            {activeMentor === "capitano" && <CapitanoBackground />}
             <span className="dashboard-page__system-title">
                 {t("app.name")}
             </span>
@@ -409,7 +411,7 @@ export function DashboardPage() {
             )}
 
             <div className="dashboard-page__profile-layout">
-                {activeMentor && <MentorScene key={activeMentor} id={activeMentor} />}
+                {activeMentor && activeMentor !== "capitano" && <MentorScene key={activeMentor} id={activeMentor} />}
                 <SystemWindow title={t("dashboard.hunterStatus")}>
                     <div className="dashboard-page__content">
                         <HunterProfile player={player} onAvatarChanged={refreshPlayer} onAvatarNotice={(key) => setSystemMessage({ key })} />

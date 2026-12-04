@@ -8,7 +8,7 @@ function Particles({ count }: { count: number }) {
 }
 
 /** Original animation layers, without the prototype quote panels and scripts. */
-export function MentorScene({ id }: { id: MentorId }) {
+export function MentorScene({ id }: { id: Exclude<MentorId, "capitano"> }) {
     const { t } = useI18n();
     const mentor = MENTORS[id];
     const name = t(mentor.name);
@@ -28,16 +28,6 @@ export function MentorScene({ id }: { id: MentorId }) {
                         </div>
                         <div className="caesar-mentor__light" aria-hidden="true" />
                         <div className="caesar-mentor__dust" aria-hidden="true"><Particles count={6} /></div>
-                    </div>
-                )}
-                {id === "capitano" && (
-                    <div className="capitano-mentor__scene">
-                        <div className="capitano-mentor__portrait">
-                            <img className="capitano-mentor__art" src={mentorAsset(mentor.image)} alt={name} />
-                            <div className="capitano-mentor__breath" aria-hidden="true"><Particles count={7} /></div>
-                            <div className="capitano-mentor__light" aria-hidden="true" />
-                            <div className="capitano-mentor__snow" aria-hidden="true"><Particles count={34} /></div>
-                        </div>
                     </div>
                 )}
                 {id === "cha" && (

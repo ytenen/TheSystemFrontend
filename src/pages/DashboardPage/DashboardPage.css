@@ -139,3 +139,23 @@
 @media (max-width: 760px) {
     .dashboard-page[data-mentor] .dashboard-page__profile-layout { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Capitano's foreground occupies the left 52% of the original 1672:941 stage.
+   The profile stays in the remaining hall, using the same cover-scale geometry. */
+.dashboard-page[data-mentor="capitano"] {
+    display: block;
+    isolation: isolate;
+}
+.dashboard-page[data-mentor="capitano"] .dashboard-page__profile-layout {
+    display: block;
+}
+.dashboard-page[data-mentor="capitano"] .dashboard-page__profile-layout > .system-window {
+    background: linear-gradient(180deg, rgba(var(--mentor-panel-high-rgb), .84), rgba(var(--mentor-panel-low-rgb), .88));
+    backdrop-filter: blur(4px);
+}
+@media (min-width: 1050px) and (min-aspect-ratio: 7/5) {
+    .dashboard-page[data-mentor="capitano"] .dashboard-page__profile-layout {
+        width: min(680px, calc(100vw - max(52vw, 92.4vh) - 24px));
+        margin-left: auto;
+    }
+}
