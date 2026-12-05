@@ -120,3 +120,61 @@
         width: 125px;
     }
 }
+/* Original full-width profile without a mentor; paired columns only when selected. */
+.dashboard-page__profile-layout { width: 100%; min-width: 0; }
+.dashboard-page__actions--profile { gap: var(--space-sm); flex-wrap: wrap; }
+.dashboard-page[data-mentor] .dashboard-page__profile-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-lg);
+    align-items: start;
+}
+.dashboard-page[data-mentor] .hunter-profile__stats { grid-template-columns: minmax(0, 1fr); }
+.dashboard-page[data-mentor] .hunter-profile__stat { min-height: 0; padding: 8px 12px; }
+.dashboard-page[data-mentor] .hunter-profile__identity-info .hunter-profile__name {
+    font-size: clamp(1.1rem, 2.8vw, 2.2rem);
+}
+.dashboard-page[data-mentor] .hunter-profile__header,
+.dashboard-page[data-mentor] .hunter-profile__identity { gap: var(--space-sm); }
+@media (max-width: 760px) {
+    .dashboard-page[data-mentor] .dashboard-page__profile-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Capitano's foreground occupies the left 52% of the original 1672:941 stage.
+   The profile stays in the remaining hall, using the same cover-scale geometry. */
+.dashboard-page[data-mentor="capitano"] {
+    display: block;
+    isolation: isolate;
+}
+.dashboard-page[data-mentor="capitano"] .dashboard-page__profile-layout {
+    display: block;
+}
+.dashboard-page[data-mentor="capitano"] .dashboard-page__profile-layout > .system-window {
+    background: linear-gradient(180deg, rgba(var(--mentor-panel-high-rgb), .84), rgba(var(--mentor-panel-low-rgb), .88));
+    backdrop-filter: blur(4px);
+}
+@media (min-width: 1050px) and (min-aspect-ratio: 7/5) {
+    .dashboard-page[data-mentor="capitano"] .dashboard-page__profile-layout {
+        width: min(680px, calc(100vw - max(52vw, 92.4vh) - 24px));
+        margin-left: auto;
+    }
+}
+
+/* Toji: left-anchored shrine stage; right profile avoids the foreground face. */
+.dashboard-page[data-mentor="toji"] {
+    display: block;
+    isolation: isolate;
+}
+.dashboard-page[data-mentor="toji"] .dashboard-page__profile-layout {
+    display: block;
+}
+.dashboard-page[data-mentor="toji"] .dashboard-page__profile-layout > .system-window {
+    background: linear-gradient(180deg, rgba(var(--mentor-panel-high-rgb), .88), rgba(var(--mentor-panel-low-rgb), .94));
+    backdrop-filter: blur(4px);
+}
+@media (min-width: 1180px) and (min-aspect-ratio: 8/5) {
+    .dashboard-page[data-mentor="toji"] .dashboard-page__profile-layout {
+        width: min(640px, calc(100vw - max(58vw, 103vh) - 24px));
+        margin-left: auto;
+    }
+}

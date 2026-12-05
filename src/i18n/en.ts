@@ -151,5 +151,21 @@ export const en = {
   "reward.granted": "REWARDS GRANTED",
   "reward.statRaised": "STAT LEVEL UP",
   "reward.statIncreased": "{{stat}} +{{amount}}",
-  "exercise.burpees": "Burpees"
+  "exercise.burpees": "Burpees",
+  "mentor.current": "YOUR MENTOR",
+  "mentor.choose": "Choose your mentor",
+  "mentor.description": "Your mentor changes the look of the System, not quest rules or rewards. You can change your choice later.",
+  "mentor.caesar": "Julius Caesar",
+  "mentor.caesarTheme": "Antique gold · marble",
+  "mentor.capitano": "Capitano",
+  "mentor.capitanoTheme": "Glacial steel · midnight",
+  "mentor.cha": "Cha Hae-In",
+  "mentor.chaTheme": "Golden aura · deep indigo",
+  "mentor.toji": "Toji Fushiguro",
+  "mentor.tojiTheme": "Midnight rain · charcoal",
+  "mentor.none": "WITHOUT A MENTOR",
+  "mentor.later": "LATER",
+  "mentor.cancel": "CANCEL",
+  "mentor.change": "MENTOR",
+  "mentor.storageUnavailable": "Mentor selected for this session only. Local storage is unavailable."
 } as const;

@@ -1,0 +1,98 @@
+/* Scoped to authenticated Dashboard; the original blue tokens remain the default. */
+.dashboard-page[data-mentor="caesar"] {
+    --color-bg-primary: #17130f;
+    --color-bg-secondary: #241e17;
+    --color-bg-panel: #2b231a;
+    --color-system: #d2aa66;
+    --color-system-bright: #f3d9a2;
+    --color-system-dark: #9d7440;
+    --color-text-primary: #f5eddd;
+    --color-text-secondary: #c9baa1;
+    --color-text-system: #f3d9a2;
+    --mentor-deep: #15110c;
+    --mentor-modal: #2b231a;
+    --mentor-accent-rgb: 210, 170, 102;
+    --mentor-bright-rgb: 243, 217, 162;
+    --mentor-dark-rgb: 157, 116, 64;
+    --mentor-panel-high-rgb: 49, 39, 27;
+    --mentor-panel-low-rgb: 26, 21, 16;
+    --mentor-drawer-high-rgb: 45, 35, 24;
+    --mentor-drawer-low-rgb: 24, 19, 14;
+    --mentor-deep-rgb: 21, 17, 12;
+}
+.dashboard-page[data-mentor="capitano"] {
+    --color-bg-primary: #070c15;
+    --color-bg-secondary: #101927;
+    --color-bg-panel: #152234;
+    --color-system: #94b6dc;
+    --color-system-bright: #d3e8ff;
+    --color-system-dark: #466886;
+    --color-text-primary: #e7effb;
+    --color-text-secondary: #a6b9d0;
+    --color-text-system: #c8e1ff;
+    --mentor-deep: #070c16;
+    --mentor-modal: #152234;
+    --mentor-accent-rgb: 148, 182, 220;
+    --mentor-bright-rgb: 211, 232, 255;
+    --mentor-dark-rgb: 70, 104, 134;
+    --mentor-panel-high-rgb: 24, 38, 57;
+    --mentor-panel-low-rgb: 9, 15, 25;
+    --mentor-drawer-high-rgb: 20, 32, 49;
+    --mentor-drawer-low-rgb: 8, 13, 22;
+    --mentor-deep-rgb: 7, 12, 22;
+}
+.dashboard-page[data-mentor="cha"] {
+    --color-bg-primary: #0e101a;
+    --color-bg-secondary: #171b2a;
+    --color-bg-panel: #202438;
+    --color-system: #e3bf69;
+    --color-system-bright: #ffe5a4;
+    --color-system-dark: #aa853d;
+    --color-text-primary: #f7f0e0;
+    --color-text-secondary: #bbc2d6;
+    --color-text-system: #ffe5a4;
+    --mentor-deep: #0c0f19;
+    --mentor-modal: #202438;
+    --mentor-accent-rgb: 227, 191, 105;
+    --mentor-bright-rgb: 255, 229, 164;
+    --mentor-dark-rgb: 170, 133, 61;
+    --mentor-panel-high-rgb: 35, 39, 57;
+    --mentor-panel-low-rgb: 16, 19, 31;
+    --mentor-drawer-high-rgb: 31, 35, 52;
+    --mentor-drawer-low-rgb: 13, 16, 27;
+    --mentor-deep-rgb: 12, 15, 25;
+}
+.dashboard-page[data-mentor] {
+    --color-border: rgba(var(--mentor-accent-rgb), .35);
+    --color-border-bright: rgba(var(--mentor-bright-rgb), .8);
+    --glow-system: 0 0 20px rgba(var(--mentor-accent-rgb), .20);
+    --glow-system-strong: 0 0 30px rgba(var(--mentor-accent-rgb), .34);
+    background: radial-gradient(ellipse at top, rgba(var(--mentor-dark-rgb), .22), transparent 50%), var(--color-bg-primary);
+    color: var(--color-text-primary);
+}
+.dashboard-page[data-mentor] .dashboard-page__system-title {
+    text-shadow: 0 0 12px rgba(var(--mentor-accent-rgb), .35);
+}
+
+/* Toji: rainy shrine, charcoal, cold moonlight and restrained maple-red shadows. */
+.dashboard-page[data-mentor="toji"] {
+    --color-bg-primary: #080b11;
+    --color-bg-secondary: #0e1119;
+    --color-bg-panel: #141923;
+    --color-system: #aeb9ca;
+    --color-system-bright: #e4e6ed;
+    --color-system-dark: #68758a;
+    --color-text-primary: #e4e6ed;
+    --color-text-secondary: #9ca8bc;
+    --color-text-system: #d3dce9;
+    --mentor-deep: #080b11;
+    --mentor-modal: #141923;
+    --mentor-accent-rgb: 174, 185, 202;
+    --mentor-bright-rgb: 228, 230, 237;
+    --mentor-dark-rgb: 104, 55, 66;
+    --mentor-panel-high-rgb: 20, 25, 35;
+    --mentor-panel-low-rgb: 10, 13, 20;
+    --mentor-drawer-high-rgb: 23, 28, 38;
+    --mentor-drawer-low-rgb: 11, 14, 21;
+    --mentor-deep-rgb: 8, 11, 17;
+}

@@ -153,5 +153,21 @@ export const ru: Record<keyof typeof en, string> = {
   "reward.granted": "НАГРАДЫ ПОЛУЧЕНЫ",
   "reward.statRaised": "ХАРАКТЕРИСТИКА ПОВЫШЕНА",
   "reward.statIncreased": "{{stat}} +{{amount}}",
-  "exercise.burpees": "Бёрпи"
+  "exercise.burpees": "Бёрпи",
+  "mentor.current": "ТВОЙ НАСТАВНИК",
+  "mentor.choose": "Выбери своего наставника",
+  "mentor.description": "Наставник меняет облик Системы, но не правила квестов и награды. Выбор можно изменить позже.",
+  "mentor.caesar": "Юлий Цезарь",
+  "mentor.caesarTheme": "Античное золото · мрамор",
+  "mentor.capitano": "Капитано",
+  "mentor.capitanoTheme": "Ледяная сталь · полночь",
+  "mentor.cha": "Чха Хэ Ин",
+  "mentor.chaTheme": "Золотая аура · глубокий индиго",
+  "mentor.toji": "Тоджи Фушигуро",
+  "mentor.tojiTheme": "Ночной дождь · графит",
+  "mentor.none": "БЕЗ НАСТАВНИКА",
+  "mentor.later": "ПОЗЖЕ",
+  "mentor.cancel": "ОТМЕНА",
+  "mentor.change": "НАСТАВНИК",
+  "mentor.storageUnavailable": "Наставник выбран только на этот сеанс. Локальное хранилище недоступно."
 };
