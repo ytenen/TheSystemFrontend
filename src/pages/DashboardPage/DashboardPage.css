@@ -159,3 +159,22 @@
         margin-left: auto;
     }
 }
+
+/* Toji: left-anchored shrine stage; right profile avoids the foreground face. */
+.dashboard-page[data-mentor="toji"] {
+    display: block;
+    isolation: isolate;
+}
+.dashboard-page[data-mentor="toji"] .dashboard-page__profile-layout {
+    display: block;
+}
+.dashboard-page[data-mentor="toji"] .dashboard-page__profile-layout > .system-window {
+    background: linear-gradient(180deg, rgba(var(--mentor-panel-high-rgb), .88), rgba(var(--mentor-panel-low-rgb), .94));
+    backdrop-filter: blur(4px);
+}
+@media (min-width: 1180px) and (min-aspect-ratio: 8/5) {
+    .dashboard-page[data-mentor="toji"] .dashboard-page__profile-layout {
+        width: min(640px, calc(100vw - max(58vw, 103vh) - 24px));
+        margin-left: auto;
+    }
+}

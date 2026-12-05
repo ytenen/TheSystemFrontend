@@ -7,7 +7,7 @@ const read = path => readFileSync(new URL("../" + path, import.meta.url));
 const source = path => read(path).toString("utf8");
 
 test("mentor choices are validated, and none is distinct from never selected", () => {
-    for (const id of ["caesar", "capitano", "cha"]) assert.equal(isMentorId(id), true);
+    for (const id of ["caesar", "capitano", "cha", "toji"]) assert.equal(isMentorId(id), true);
     assert.equal(isMentorId("none"), false);
     assert.equal(isMentorChoice("none"), true);
     assert.equal(isMentorChoice("unknown"), false);
@@ -28,6 +28,9 @@ test("mentor preference survives reload and stays separate per player", () => {
         assert.equal(readMentorChoice(1), "caesar");
         assert.equal(saveMentorChoice(1, "cha"), true);
         assert.equal(readMentorChoice(1), "cha");
+        assert.equal(saveMentorChoice(1, "toji"), true);
+        assert.equal(readMentorChoice(1), "toji");
+        assert.equal(readMentorChoice(2), "none");
         assert.equal(saveMentorChoice(1, "bad"), false);
         map.set("theSystem.mentor.v1.1", "invalid");
         assert.equal(readMentorChoice(1), null);
@@ -58,6 +61,7 @@ test("source art and animation layers retain exact original bytes", () => {
         "capitano-breath.png": "f7601ae2cfc9efbce5b4a2b39c0d26f59f563929",
         "cha.webp": "7482819148948bdf60380e3423a21e9df5021537",
         "cha-blink.webp": "2436d18f99f6adf86a49e2b327796b1d5aacfc26",
+        "toji.jpg": "2d1d6a7bee828f186f4e830133ade0169d9f780f",
     };
     const gitBlobHash = bytes => createHash("sha1").update("blob " + bytes.length + "\0").update(bytes).digest("hex");
     for (const [name, expected] of Object.entries(assets)) assert.equal(gitBlobHash(read("public/mentors/" + name)), expected);
@@ -71,10 +75,10 @@ test("only selected mentors activate paired layout and scoped themes", () => {
     const themes = source("src/styles/mentorThemes.css");
     assert.match(dashboard, /setMentorPickerOpen\(choice === null\)/);
     assert.match(dashboard, /data-mentor=\{activeMentor \?\? undefined\}/);
-    assert.match(dashboard, /activeMentor && activeMentor !== "capitano" && <MentorScene/);
+    assert.match(dashboard, /activeMentor && activeMentor !== "capitano" && activeMentor !== "toji" && <MentorScene/);
     assert.match(dashboard, /activeMentor === "capitano" && <CapitanoBackground/);
     assert.match(css, /\[data-mentor\] \.hunter-profile__stats \{ grid-template-columns: minmax\(0, 1fr\)/);
-    for (const id of ["caesar", "capitano", "cha"]) assert.ok(themes.includes('data-mentor="' + id + '"'));
+    for (const id of ["caesar", "capitano", "cha", "toji"]) assert.ok(themes.includes('data-mentor="' + id + '"'));
     assert.doesNotMatch(themes, /:root/);
 });
 
@@ -126,3 +130,24 @@ test("Capitano wide hall reserves a safe right-side UI and cleans up decorative 
     assert.equal((motion.match(/"kind": "flag"/g) ?? []).length, 6);
     assert.equal((motion.match(/"kind": "fire"/g) ?? []).length, 11);
 });
+
+test("Toji uses the original shrine artwork as a background with independently aligned rain", () => {
+    const dashboard = source("src/pages/DashboardPage/DashboardPage.tsx");
+    const component = source("src/components/mentor/TojiBackground.tsx");
+    const css = source("src/components/mentor/TojiBackground.css");
+    const layout = source("src/pages/DashboardPage/DashboardPage.css");
+    const picker = source("src/components/mentor/MentorPicker.css");
+    assert.match(dashboard, /activeMentor === "toji" && <TojiBackground/);
+    assert.match(component, /mentorAsset\("toji\.jpg"\)/);
+    assert.match(component, /return startRainMotion\(canvas\)/);
+    assert.match(css, /aspect-ratio: 1671 \/ 941/);
+    assert.match(css, /width: max\(100%, 177\.577vh\)/);
+    assert.match(css, /position: fixed;[\s\S]*z-index: -1/);
+    assert.match(css, /prefers-reduced-motion: reduce/);
+    assert.match(layout, /width: min\(640px, calc\(100vw - max\(58vw, 103vh\) - 24px\)\)/);
+    assert.match(picker, /repeat\(4, minmax\(0, 1fr\)\)/);
+    for (const language of ["en", "ru"]) {
+        assert.match(source("src/i18n/" + language + ".ts"), /"mentor\.tojiTheme"/);
+    }
+});
+

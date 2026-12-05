@@ -13,7 +13,7 @@
 .mentor-picker__header > span { color: var(--color-system-bright); font-size: .72rem; letter-spacing: .2em; }
 .mentor-picker__header h2 { margin: 8px 0; font-size: clamp(1.2rem, 3vw, 1.8rem); }
 .mentor-picker__header p { color: var(--color-text-secondary); margin: 0 0 20px; line-height: 1.5; }
-.mentor-picker__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mentor-picker__cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .mentor-picker__card {
     --option-accent: #d9b66b;
     display: flex; flex-direction: column; align-items: stretch;
@@ -35,4 +35,10 @@
 @media (max-width: 620px) {
     .mentor-picker__cards { grid-template-columns: 1fr; }
     .mentor-picker__card img { height: 150px; }
+}
+
+.mentor-picker__card[data-option="toji"] { --option-accent: #aeb9ca; }
+.mentor-picker__card[data-option="toji"] img { object-position: 23% center; }
+@media (min-width: 621px) and (max-width: 850px) {
+    .mentor-picker__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

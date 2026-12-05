@@ -8,7 +8,7 @@ function Particles({ count }: { count: number }) {
 }
 
 /** Original animation layers, without the prototype quote panels and scripts. */
-export function MentorScene({ id }: { id: Exclude<MentorId, "capitano"> }) {
+export function MentorScene({ id }: { id: Exclude<MentorId, "capitano" | "toji"> }) {
     const { t } = useI18n();
     const mentor = MENTORS[id];
     const name = t(mentor.name);

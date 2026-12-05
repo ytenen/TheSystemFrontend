@@ -1,4 +1,4 @@
-export const MENTOR_IDS = ["caesar", "capitano", "cha"] as const;
+export const MENTOR_IDS = ["caesar", "capitano", "cha", "toji"] as const;
 export type MentorId = typeof MENTOR_IDS[number];
 export type MentorChoice = MentorId | "none";
 

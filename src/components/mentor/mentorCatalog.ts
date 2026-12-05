@@ -13,4 +13,5 @@ export const MENTORS: Record<MentorId, MentorDefinition> = {
     caesar: { name: "mentor.caesar", theme: "mentor.caesarTheme", image: "caesar.webp" },
     capitano: { name: "mentor.capitano", theme: "mentor.capitanoTheme", image: "capitano.webp" },
     cha: { name: "mentor.cha", theme: "mentor.chaTheme", image: "cha.webp" },
+    toji: { name: "mentor.toji", theme: "mentor.tojiTheme", image: "toji.jpg" },
 };

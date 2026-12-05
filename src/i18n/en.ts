@@ -161,6 +161,8 @@ export const en = {
   "mentor.capitanoTheme": "Glacial steel · midnight",
   "mentor.cha": "Cha Hae-In",
   "mentor.chaTheme": "Golden aura · deep indigo",
+  "mentor.toji": "Toji Fushiguro",
+  "mentor.tojiTheme": "Midnight rain · charcoal",
   "mentor.none": "WITHOUT A MENTOR",
   "mentor.later": "LATER",
   "mentor.cancel": "CANCEL",

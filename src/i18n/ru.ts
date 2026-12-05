@@ -163,6 +163,8 @@ export const ru: Record<keyof typeof en, string> = {
   "mentor.capitanoTheme": "Ледяная сталь · полночь",
   "mentor.cha": "Чха Хэ Ин",
   "mentor.chaTheme": "Золотая аура · глубокий индиго",
+  "mentor.toji": "Тоджи Фушигуро",
+  "mentor.tojiTheme": "Ночной дождь · графит",
   "mentor.none": "БЕЗ НАСТАВНИКА",
   "mentor.later": "ПОЗЖЕ",
   "mentor.cancel": "ОТМЕНА",
