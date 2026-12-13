@@ -32,7 +32,12 @@ export function newRepeatableProgressRequest(
     }
 
     const cryptoApi = globalThis.crypto;
-    let requestId: string | undefined = cryptoApi?.randomUUID?.();
+    let requestId: string | undefined;
+    try {
+        requestId = cryptoApi?.randomUUID?.();
+    } catch {
+        // Fall through to the cryptographically secure getRandomValues fallback.
+    }
     if (!requestId && cryptoApi?.getRandomValues) {
         const bytes = cryptoApi.getRandomValues(new Uint8Array(16));
         bytes[6] = (bytes[6] & 0x0f) | 0x40;

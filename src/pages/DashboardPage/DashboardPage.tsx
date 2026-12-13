@@ -550,6 +550,10 @@ export function DashboardPage() {
     function handleDiscardPendingRepeatableProgress() {
         if (!pendingRepeatableRetry || repeatableProgressInFlight.current) return;
         if (!window.confirm(t("repeatable.discardPendingWarning"))) return;
+        setRepeatableProgressVersions(current => ({
+            ...current,
+            [pendingRepeatableRetry.questId]: (current[pendingRepeatableRetry.questId] ?? 0) + 1,
+        }));
         clearPendingRepeatableProgress(pendingRepeatableRetry);
         setPendingRepeatableRetry(null);
         setRepeatableConflict(false);
