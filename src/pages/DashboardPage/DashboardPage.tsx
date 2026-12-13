@@ -92,6 +92,7 @@ export function DashboardPage() {
     const [updatingAction, setUpdatingAction] =
         useState<string | null>(null);
     const [repeatableUpdatingQuestId, setRepeatableUpdatingQuestId] = useState<number | null>(null);
+    const [repeatableProgressVersions, setRepeatableProgressVersions] = useState<Record<number, number>>({});
 
     const [systemMessage, setSystemMessage] =
         useState<{ key?: TranslationKey; server?: string } | null>(null);
@@ -144,6 +145,8 @@ export function DashboardPage() {
             });
 
         if (questsOpen) {
+            setRepeatableLoading(true);
+            setRepeatableError("");
             void refreshDailyQuest(requestedLanguage)
                 .catch(() => {
                     if (!cancelled && getCurrentLanguage() === requestedLanguage) {
@@ -156,6 +159,9 @@ export function DashboardPage() {
                     if (!cancelled && getCurrentLanguage() === requestedLanguage) {
                         setRepeatableError("repeatable.loadFailed");
                     }
+                })
+                .finally(() => {
+                    if (!cancelled) setRepeatableLoading(false);
                 });
         }
 
@@ -411,6 +417,10 @@ export function DashboardPage() {
             clearPendingRepeatableProgress(request);
             setPendingRepeatableRetry(null);
             setRepeatableConflict(false);
+            setRepeatableProgressVersions(current => ({
+                ...current,
+                [request.questId]: (current[request.questId] ?? 0) + 1,
+            }));
 
             const actualGrants = usableRepeatableRewards(result.rewardsGranted);
             setRepeatableQuests(current => current?.map(quest => quest.id === request.questId ? {
@@ -797,7 +807,7 @@ export function DashboardPage() {
 
                                 {repeatableQuests?.map(quest => (
                                     <RepeatableQuestCard
-                                        key={quest.id}
+                                        key={`${quest.id}-${repeatableProgressVersions[quest.id] ?? 0}`}
                                         quest={quest}
                                         updating={repeatableUpdatingQuestId === quest.id}
                                         progressBlocked={repeatableLoading || pendingRepeatableRetry !== null || repeatableUpdatingQuestId !== null}
