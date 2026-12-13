@@ -708,7 +708,7 @@ export function DashboardPage() {
                                     </div>
                                 )}
 
-                                {pendingRepeatableRetry && !repeatableProgressInFlight.current && (
+                                {pendingRepeatableRetry && (
                                     <div className="dashboard-page__quest-state" role="alert">
                                         <span>{t("repeatable.pendingAction")}</span>
                                         <p>{t("repeatable.pendingDetails", {
