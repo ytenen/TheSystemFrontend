@@ -117,8 +117,9 @@ test("Dashboard loads Daily and Repeatable independently and never retries a new
     const dashboard = read("src/pages/DashboardPage/DashboardPage.tsx");
     assert.match(dashboard, /refreshDailyQuest\(requestedLanguage\)/);
     assert.match(dashboard, /refreshRepeatableQuests\(requestedLanguage\)/);
-    assert.match(dashboard, /dailyLoadInFlight = useRef[\s\S]*?repeatableLoadInFlight = useRef/);
-    assert.match(dashboard, /existing\?\.language === requestedLanguage\) return existing\.promise/);
+    assert.ok(dashboard.includes("const dailyLoadInFlight = useRef"));
+    assert.ok(dashboard.includes("const repeatableLoadInFlight = useRef"));
+    assert.ok(dashboard.includes("if (existing?.language === requestedLanguage) return existing.promise;"));
     assert.match(dashboard, /questApi\.getRepeatableQuests\(\)/);
     assert.match(dashboard, /questApi\.addRepeatableProgress\(request\.questId, \{[\s\S]*?requestId: request\.requestId/);
     assert.match(dashboard, /savePendingRepeatableProgress\(request\)[\s\S]*?return submitRepeatableProgress\(request\)/);
