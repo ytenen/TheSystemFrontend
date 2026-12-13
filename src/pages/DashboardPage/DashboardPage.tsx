@@ -483,6 +483,7 @@ export function DashboardPage() {
                 clearPendingRepeatableProgress(request);
                 setPendingRepeatableRetry(null);
                 setRepeatableConflict(false);
+                setRepeatableRefreshRequired(true);
                 setRepeatableLoading(true);
                 try { await refreshRepeatableQuests(); } catch { /* Keep the definitive 404 message. */ }
                 finally { setRepeatableLoading(false); }

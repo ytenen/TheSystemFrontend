@@ -128,6 +128,7 @@ test("Dashboard loads Daily and Repeatable independently and never retries a new
     assert.match(dashboard, /setRepeatableProgressVersions\(current => \(\{[\s\S]*?request\.questId/);
     assert.match(dashboard, /repeatableProgressVersions\[quest\.id\]/);
     assert.match(dashboard, /status === 400[\s\S]*?status === 404[\s\S]*?status === 409/);
+    assert.match(dashboard, /if \(status === 404\)[\s\S]*?setRepeatableRefreshRequired\(true\)/);
     assert.match(dashboard, /repeatable\.progressUncertain/);
     assert.match(dashboard, /repeatable\.discardPendingWarning/);
     assert.match(dashboard, /repeatable\.requestConflict/);
