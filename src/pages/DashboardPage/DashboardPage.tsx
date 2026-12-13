@@ -107,6 +107,8 @@ export function DashboardPage() {
     const [repeatableStatIncreases, setRepeatableStatIncreases] = useState<Partial<PlayerStats>>({});
     const progressInFlight = useRef(false);
     const repeatableProgressInFlight = useRef(false);
+    const dailyLoadInFlight = useRef<{ language: string; promise: Promise<boolean> } | null>(null);
+    const repeatableLoadInFlight = useRef<{ language: string; promise: Promise<boolean> } | null>(null);
 
     // Keep an uncertain requestId across restarts in both Web and Tauri.
     // Key by authenticated player ID so another account cannot replay it.
@@ -142,28 +144,14 @@ export function DashboardPage() {
             });
 
         if (questsOpen) {
-            void questApi.getDailyQuest()
-                .then(value => {
-                    if (cancelled) return;
-                    const response = localizedResponse(requestedLanguage, getCurrentLanguage(), value);
-                    if (!response) return;
-                    setDailyQuest(response.data);
-                    setQuestError(response.error);
-                })
+            void refreshDailyQuest(requestedLanguage)
                 .catch(() => {
                     if (!cancelled && getCurrentLanguage() === requestedLanguage) {
                         setQuestError("dashboard.questConnection");
                     }
                 });
 
-            void questApi.getRepeatableQuests()
-                .then(value => {
-                    if (cancelled) return;
-                    const response = localizedResponse(requestedLanguage, getCurrentLanguage(), value);
-                    if (!response) return;
-                    setRepeatableQuests(response.data);
-                    setRepeatableError(response.error);
-                })
+            void refreshRepeatableQuests(requestedLanguage)
                 .catch(() => {
                     if (!cancelled && getCurrentLanguage() === requestedLanguage) {
                         setRepeatableError("repeatable.loadFailed");
@@ -214,25 +202,48 @@ export function DashboardPage() {
         }
     }
 
-    async function refreshDailyQuest(): Promise<boolean> {
-        const requestedLanguage = getCurrentLanguage();
-        const value = await questApi.getDailyQuest();
-        const response = localizedResponse(requestedLanguage, getCurrentLanguage(), value);
-        if (!response) return false;
-        setDailyQuest(response.data);
-        setQuestError(response.error);
-        return true;
+    async function refreshDailyQuest(
+        requestedLanguage = getCurrentLanguage()
+    ): Promise<boolean> {
+        const existing = dailyLoadInFlight.current;
+        if (existing?.language === requestedLanguage) return existing.promise;
+
+        const promise = (async () => {
+            const value = await questApi.getDailyQuest();
+            const response = localizedResponse(requestedLanguage, getCurrentLanguage(), value);
+            if (!response) return false;
+            setDailyQuest(response.data);
+            setQuestError(response.error);
+            return true;
+        })();
+        dailyLoadInFlight.current = { language: requestedLanguage, promise };
+        try {
+            return await promise;
+        } finally {
+            if (dailyLoadInFlight.current?.promise === promise) dailyLoadInFlight.current = null;
+        }
     }
 
     async function refreshRepeatableQuests(
         requestedLanguage = getCurrentLanguage()
     ): Promise<boolean> {
-        const value = await questApi.getRepeatableQuests();
-        const response = localizedResponse(requestedLanguage, getCurrentLanguage(), value);
-        if (!response) return false;
-        setRepeatableQuests(response.data);
-        setRepeatableError(response.error);
-        return true;
+        const existing = repeatableLoadInFlight.current;
+        if (existing?.language === requestedLanguage) return existing.promise;
+
+        const promise = (async () => {
+            const value = await questApi.getRepeatableQuests();
+            const response = localizedResponse(requestedLanguage, getCurrentLanguage(), value);
+            if (!response) return false;
+            setRepeatableQuests(response.data);
+            setRepeatableError(response.error);
+            return true;
+        })();
+        repeatableLoadInFlight.current = { language: requestedLanguage, promise };
+        try {
+            return await promise;
+        } finally {
+            if (repeatableLoadInFlight.current?.promise === promise) repeatableLoadInFlight.current = null;
+        }
     }
 
     async function handleOpenQuests() {
@@ -488,6 +499,12 @@ export function DashboardPage() {
 
     async function handleRepeatableProgress(questId: number, amount: number): Promise<boolean> {
         if (!player || editingDaily || repeatableProgressInFlight.current || pendingRepeatableRetry) {
+            return false;
+        }
+        const previous = readPendingRepeatableProgress(player.id);
+        if (previous) {
+            setPendingRepeatableRetry(previous);
+            setRepeatableError("repeatable.progressUncertain");
             return false;
         }
 
