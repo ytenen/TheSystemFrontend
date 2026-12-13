@@ -6,6 +6,9 @@ import type {
     ProgressRequest,
     ProgressResponse,
     UpdateDailySettingsRequest,
+    RepeatableQuest,
+    RepeatableProgressRequest,
+    RepeatableProgressResponse,
 } from "../types/quest";
 
 /** Only Daily requests carry the game zone; auth/player requests stay unchanged. */
@@ -39,5 +42,24 @@ export const questApi = {
             { targets: data.targets },
             dailyRequestConfig()
         );
+    },
+
+    async getRepeatableQuests(): Promise<RepeatableQuest[]> {
+        const response = await apiClient.get<RepeatableQuest[]>("/api/quests/repeatable");
+        return response.data;
+    },
+
+    async addRepeatableProgress(
+        questId: number,
+        data: RepeatableProgressRequest
+    ): Promise<RepeatableProgressResponse> {
+        if (!Number.isSafeInteger(questId) || questId <= 0) {
+            throw new Error("Invalid Repeatable quest ID");
+        }
+        const response = await apiClient.post<RepeatableProgressResponse>(
+            `/api/quests/repeatable/${questId}/progress`,
+            data
+        );
+        return response.data;
     },
 };

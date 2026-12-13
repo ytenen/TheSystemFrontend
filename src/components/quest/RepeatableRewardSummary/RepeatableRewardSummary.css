@@ -1,0 +1,6 @@
+.repeatable-reward-summary { display:flex; flex-direction:column; gap:12px; max-height:50vh; overflow-y:auto; }
+.repeatable-reward-summary__entry { display:flex; flex-direction:column; gap:6px; }
+.repeatable-reward-summary__entry + .repeatable-reward-summary__entry { padding-top:9px; border-top:1px solid var(--color-border); }
+.repeatable-reward-summary__title { color:var(--color-text-secondary); font-size:.72rem; font-weight:700; letter-spacing:.08em; }
+.repeatable-reward-summary__levels { display:flex; flex-direction:column; align-items:flex-start; gap:5px; padding-top:8px; border-top:1px solid var(--color-border-bright); }
+.repeatable-reward-summary__level { color:var(--color-system-bright); font-size:.8rem; font-weight:700; }

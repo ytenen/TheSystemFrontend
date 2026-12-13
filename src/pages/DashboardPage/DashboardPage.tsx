@@ -10,6 +10,8 @@ import type { Player, PlayerStats } from "../../types/player";
 import type {
     Quest,
     QuestRewardGrant,
+    RepeatableQuest,
+    RepeatableMilestoneReward,
 } from "../../types/quest";
 
 import { SystemWindow } from "../../components/ui/SystemWindow/SystemWindow";
@@ -21,6 +23,8 @@ import { LanguageSwitcher } from "../../components/ui/LanguageSwitcher/LanguageS
 import { HunterProfile } from "../../components/player/HunterProfile/HunterProfile";
 import { DailyQuestCard, knownExercises } from "../../components/quest/DailyQuestCard/DailyQuestCard";
 import { DailyQuestSettings } from "../../components/quest/DailyQuestSettings/DailyQuestSettings";
+import { RepeatableQuestCard } from "../../components/quest/RepeatableQuestCard/RepeatableQuestCard";
+import { RepeatableRewardSummary } from "../../components/quest/RepeatableRewardSummary/RepeatableRewardSummary";
 import { QuestRewardSummary } from "../../components/quest/QuestRewardTags/QuestRewardSummary";
 import { confirmedStatIncreases, usableRewards } from "../../utils/statExperience";
 
@@ -34,8 +38,36 @@ import {
     canRetryPending,
 } from "../../utils/dailyProgressRequests";
 import type { PendingProgressRequest } from "../../utils/dailyProgressRequests";
+import {
+    newRepeatableProgressRequest,
+    readPendingRepeatableProgress,
+    savePendingRepeatableProgress,
+    clearPendingRepeatableProgress,
+} from "../../utils/repeatableProgressRequests";
+import type { PendingRepeatableProgressRequest } from "../../utils/repeatableProgressRequests";
 
 import "./DashboardPage.css";
+
+function responseStatus(error: unknown): number | undefined {
+    if (!error || typeof error !== "object") return undefined;
+    const response = (error as { response?: unknown }).response;
+    if (!response || typeof response !== "object") return undefined;
+    const status = (response as { status?: unknown }).status;
+    return typeof status === "number" ? status : undefined;
+}
+
+function usableRepeatableRewards(
+    grants: RepeatableMilestoneReward[] | undefined
+): RepeatableMilestoneReward[] {
+    if (!Array.isArray(grants)) return [];
+    return grants.filter(grant =>
+        grant && Number.isSafeInteger(grant.milestone) && grant.milestone > 0 &&
+        Number.isFinite(grant.expGranted) && grant.expGranted >= 0 &&
+        grant.statXpGranted && typeof grant.statXpGranted === "object" &&
+        !Array.isArray(grant.statXpGranted) &&
+        Object.values(grant.statXpGranted).every(value => Number.isFinite(value) && value >= 0)
+    );
+}
 
 export function DashboardPage() {
     const navigate = useNavigate();
@@ -44,18 +76,21 @@ export function DashboardPage() {
 
     const [player, setPlayer] = useState<Player | null>(null);
     const [dailyQuest, setDailyQuest] = useState<Quest | null>(null);
+    const [repeatableQuests, setRepeatableQuests] = useState<RepeatableQuest[] | null>(null);
 
     const [loading, setLoading] = useState(true);
     const [questLoading, setQuestLoading] = useState(false);
+    const [repeatableLoading, setRepeatableLoading] = useState(false);
 
     const [error, setError] = useState<TranslationKey | "">("");
     const [questError, setQuestError] = useState<TranslationKey | "">("");
+    const [repeatableError, setRepeatableError] = useState<TranslationKey | "">("");
 
     const [questsOpen, setQuestsOpen] = useState(false);
     const [editingDaily, setEditingDaily] = useState(false);
 
-    const [updatingAction, setUpdatingAction] =
-        useState<string | null>(null);
+    const [updatingAction, setUpdatingAction] = useState<string | null>(null);
+    const [repeatableUpdatingQuestId, setRepeatableUpdatingQuestId] = useState<number | null>(null);
 
     const [systemMessage, setSystemMessage] =
         useState<{ key?: TranslationKey; server?: string } | null>(null);
@@ -63,18 +98,25 @@ export function DashboardPage() {
     const [grantedRewards, setGrantedRewards] = useState<QuestRewardGrant[] | null>(null);
     const [confirmedStatLevels, setConfirmedStatLevels] = useState<Partial<PlayerStats>>({});
     const [pendingRetry, setPendingRetry] = useState<PendingProgressRequest | null>(null);
+    const [pendingRepeatableRetry, setPendingRepeatableRetry] =
+        useState<PendingRepeatableProgressRequest | null>(null);
+    const [repeatableConflict, setRepeatableConflict] = useState(false);
+    const [repeatableRewardGrants, setRepeatableRewardGrants] =
+        useState<RepeatableMilestoneReward[] | null>(null);
+    const [repeatableStatIncreases, setRepeatableStatIncreases] = useState<Partial<PlayerStats>>({});
     const progressInFlight = useRef(false);
+    const repeatableProgressInFlight = useRef(false);
 
-    // Keep an uncertain requestId across restarts in both Web and Tauri.
-    // Key by authenticated player ID so another account cannot replay it.
+    // Keep each tracker's uncertain action under a different, player-scoped storage key.
     useEffect(() => {
         if (player?.id) {
             setPendingRetry(readPendingProgress(player.id));
+            setPendingRepeatableRetry(readPendingRepeatableProgress(player.id));
         }
     }, [player?.id]);
 
-    // Only accept localized GET responses for the language that requested them.
-    // Successful responses clear errors from earlier attempts.
+    // Only accept localized responses for the language that requested them.
+    // Daily and Repeatable refresh independently when the language changes.
     useEffect(() => {
         if (previousLanguage.current === language) return;
         previousLanguage.current = language;
@@ -98,23 +140,39 @@ export function DashboardPage() {
             });
 
         if (questsOpen) {
-            void questApi.getDailyQuest()
-                .then(value => {
-                    if (cancelled) return;
-                    const response = localizedResponse(requestedLanguage, getCurrentLanguage(), value);
-                    if (!response) return;
-                    setDailyQuest(response.data);
-                    setQuestError(response.error);
+            setQuestLoading(true);
+            setQuestError("");
+            void refreshDailyQuest(requestedLanguage)
+                .then(loaded => {
+                    if (!cancelled && !loaded && getCurrentLanguage() === requestedLanguage) {
+                        setQuestError("dashboard.questConnection");
+                    }
                 })
                 .catch(() => {
                     if (!cancelled && getCurrentLanguage() === requestedLanguage) {
                         setQuestError("dashboard.questConnection");
                     }
-                });
+                })
+                .finally(() => { if (!cancelled) setQuestLoading(false); });
+
+            setRepeatableLoading(true);
+            setRepeatableError("");
+            void refreshRepeatableQuests(requestedLanguage)
+                .then(loaded => {
+                    if (!cancelled && !loaded && getCurrentLanguage() === requestedLanguage) {
+                        setRepeatableError("repeatable.loadFailed");
+                    }
+                })
+                .catch(() => {
+                    if (!cancelled && getCurrentLanguage() === requestedLanguage) {
+                        setRepeatableError("repeatable.loadFailed");
+                    }
+                })
+                .finally(() => { if (!cancelled) setRepeatableLoading(false); });
         }
 
         return () => { cancelled = true; };
-        // Only react to a language change; the drawer is refreshed on opening.
+        // Drawer opening is handled by handleOpenQuests; this effect only reacts to language changes.
     }, [language]);
 
     useEffect(() => {
@@ -156,8 +214,7 @@ export function DashboardPage() {
         }
     }
 
-    async function refreshDailyQuest(): Promise<boolean> {
-        const requestedLanguage = getCurrentLanguage();
+    async function refreshDailyQuest(requestedLanguage = getCurrentLanguage()): Promise<boolean> {
         const value = await questApi.getDailyQuest();
         const response = localizedResponse(requestedLanguage, getCurrentLanguage(), value);
         if (!response) return false;
@@ -166,22 +223,47 @@ export function DashboardPage() {
         return true;
     }
 
-    async function handleOpenQuests() {
+    async function refreshRepeatableQuests(
+        requestedLanguage = getCurrentLanguage()
+    ): Promise<boolean> {
+        const value = await questApi.getRepeatableQuests();
+        const response = localizedResponse(requestedLanguage, getCurrentLanguage(), value);
+        if (!response) return false;
+        setRepeatableQuests(response.data);
+        setRepeatableError(response.error);
+        return true;
+    }
+
+    function handleOpenQuests() {
         const requestedLanguage = getCurrentLanguage();
         setQuestsOpen(true);
         setEditingDaily(false);
         setQuestLoading(true);
+        setRepeatableLoading(true);
         setQuestError("");
+        setRepeatableError("");
 
-        try {
-            await refreshDailyQuest();
-        } catch {
-            if (getCurrentLanguage() === requestedLanguage) {
-                setQuestError("dashboard.questConnection");
-            }
-        } finally {
-            setQuestLoading(false);
-        }
+        void refreshDailyQuest(requestedLanguage)
+            .then(loaded => {
+                if (!loaded && getCurrentLanguage() === requestedLanguage) {
+                    setQuestError("dashboard.questConnection");
+                }
+            })
+            .catch(() => {
+                if (getCurrentLanguage() === requestedLanguage) setQuestError("dashboard.questConnection");
+            })
+            .finally(() => setQuestLoading(false));
+
+        void refreshRepeatableQuests(requestedLanguage)
+            .then(loaded => {
+                if (!loaded && getCurrentLanguage() === requestedLanguage) {
+                    setRepeatableError("repeatable.loadFailed");
+                }
+            })
+            .catch(() => {
+                if (getCurrentLanguage() === requestedLanguage) setRepeatableError("repeatable.loadFailed");
+            })
+            .finally(() => setRepeatableLoading(false));
     }
 
     async function submitProgress(request: PendingProgressRequest) {
@@ -288,14 +370,179 @@ export function DashboardPage() {
 
     function handleDiscardPending() {
         if (!pendingRetry || progressInFlight.current) return;
-        // An uncertain POST may already be committed. Never silently
-        // discard it or reinterpret another click as its retry.
         if (!window.confirm(t("dashboard.discardPendingWarning"))) return;
         clearPendingProgress(pendingRetry);
         setPendingRetry(null);
         setQuestError("");
         setDailyQuest(null);
-        void handleOpenQuests(); // Read authoritative progress before new actions.
+        void handleOpenQuests();
+    }
+
+    async function submitRepeatableProgress(
+        request: PendingRepeatableProgressRequest
+    ): Promise<boolean> {
+        if (repeatableProgressInFlight.current || editingDaily) return false;
+        repeatableProgressInFlight.current = true;
+        setRepeatableUpdatingQuestId(request.questId);
+        setRepeatableError("");
+
+        try {
+            const result = await questApi.addRepeatableProgress(request.questId, {
+                amount: request.amount,
+                requestId: request.requestId,
+            });
+
+            // A confirmed POST is final. Clear only its own pending ID before any GET/profile refresh.
+            clearPendingRepeatableProgress(request);
+            setPendingRepeatableRetry(null);
+            setRepeatableConflict(false);
+
+            const actualGrants = usableRepeatableRewards(result.rewardsGranted);
+            setRepeatableQuests(current => current?.map(quest => quest.id === request.questId ? {
+                ...quest,
+                totalProgress: result.totalProgress,
+                progressInCurrentCycle: result.progressInCurrentCycle,
+                remainingToNextReward: result.remainingToNextReward,
+                // Count only milestone grants explicitly confirmed by Backend.
+                milestonesGranted: quest.milestonesGranted + actualGrants.length,
+            } : quest) ?? null);
+
+            if (actualGrants.length > 0) {
+                setRepeatableRewardGrants(actualGrants);
+                setRepeatableStatIncreases({});
+            }
+
+            // The POST is already confirmed; a failed GET must never cause a second POST.
+            setRepeatableLoading(true);
+            try {
+                const loaded = await refreshRepeatableQuests();
+                if (!loaded) throw new Error("Repeatable quest language changed during refresh");
+            } catch {
+                setRepeatableError("repeatable.refreshFailed");
+            } finally {
+                setRepeatableLoading(false);
+            }
+
+            if (actualGrants.length > 0) {
+                const beforeStats = player?.stats;
+                const refreshLanguage = getCurrentLanguage();
+                try {
+                    const updatedPlayer = await playerApi.getCurrentPlayer();
+                    if (refreshLanguage === getCurrentLanguage()) {
+                        setPlayer(updatedPlayer);
+                        setError("");
+                        if (beforeStats) {
+                            setRepeatableStatIncreases(
+                                confirmedStatIncreases(beforeStats, updatedPlayer.stats)
+                            );
+                        }
+                    }
+                } catch {
+                    if (refreshLanguage === getCurrentLanguage()) {
+                        setRepeatableError("repeatable.profileRefreshFailed");
+                    }
+                }
+            }
+            return true;
+        } catch (failure) {
+            const status = responseStatus(failure);
+            if (status === 400) {
+                clearPendingRepeatableProgress(request);
+                setPendingRepeatableRetry(null);
+                setRepeatableConflict(false);
+                setRepeatableError("repeatable.invalidAmount");
+                return false;
+            }
+            if (status === 404) {
+                clearPendingRepeatableProgress(request);
+                setPendingRepeatableRetry(null);
+                setRepeatableConflict(false);
+                setRepeatableLoading(true);
+                try { await refreshRepeatableQuests(); } catch { /* Keep the definitive 404 message. */ }
+                finally { setRepeatableLoading(false); }
+                setRepeatableError("repeatable.notAvailable");
+                return false;
+            }
+            if (status === 409) {
+                // A conflicting requestId cannot be safely replayed with another payload.
+                // Keep it pending and require an explicit, warned discard before new actions.
+                setRepeatableConflict(true);
+                setRepeatableLoading(true);
+                try { await refreshRepeatableQuests(); } catch { /* Keep the conflict as the primary error. */ }
+                finally { setRepeatableLoading(false); }
+                setRepeatableError("repeatable.requestConflict");
+                return false;
+            }
+
+            // Network errors and server failures have an unknown commit outcome.
+            setPendingRepeatableRetry(request);
+            setRepeatableError("repeatable.progressUncertain");
+            return false;
+        } finally {
+            repeatableProgressInFlight.current = false;
+            setRepeatableUpdatingQuestId(null);
+        }
+    }
+
+    async function handleRepeatableProgress(questId: number, amount: number): Promise<boolean> {
+        if (!player || editingDaily || repeatableProgressInFlight.current || pendingRepeatableRetry) {
+            return false;
+        }
+
+        let request: PendingRepeatableProgressRequest;
+        try {
+            request = newRepeatableProgressRequest(player.id, questId, amount);
+        } catch {
+            setRepeatableError("repeatable.requestIdUnavailable");
+            return false;
+        }
+
+        try {
+            // Persist the exact payload before POST; if storage fails, do not send it.
+            savePendingRepeatableProgress(request);
+        } catch {
+            setRepeatableError("repeatable.storageUnavailable");
+            return false;
+        }
+
+        setPendingRepeatableRetry(request);
+        setRepeatableConflict(false);
+        return submitRepeatableProgress(request);
+    }
+
+    function handleRetryRepeatableProgress() {
+        if (pendingRepeatableRetry && !repeatableProgressInFlight.current && !repeatableConflict) {
+            void submitRepeatableProgress(pendingRepeatableRetry);
+        }
+    }
+
+    function handleDiscardPendingRepeatableProgress() {
+        if (!pendingRepeatableRetry || repeatableProgressInFlight.current) return;
+        if (!window.confirm(t("repeatable.discardPendingWarning"))) return;
+        clearPendingRepeatableProgress(pendingRepeatableRetry);
+        setPendingRepeatableRetry(null);
+        setRepeatableConflict(false);
+        setRepeatableError("");
+        setRepeatableLoading(true);
+        void refreshRepeatableQuests()
+            .catch(() => setRepeatableError("repeatable.loadFailed"))
+            .finally(() => setRepeatableLoading(false));
+    }
+
+    function handleRetryRepeatableLoad() {
+        const requestedLanguage = getCurrentLanguage();
+        setRepeatableLoading(true);
+        setRepeatableError("");
+        void refreshRepeatableQuests(requestedLanguage)
+            .then(loaded => {
+                if (!loaded && getCurrentLanguage() === requestedLanguage) {
+                    setRepeatableError("repeatable.loadFailed");
+                }
+            })
+            .catch(() => {
+                if (getCurrentLanguage() === requestedLanguage) setRepeatableError("repeatable.loadFailed");
+            })
+            .finally(() => setRepeatableLoading(false));
     }
 
     async function handleSaveDailySettings(
@@ -349,19 +596,11 @@ export function DashboardPage() {
     if (error || !player) {
         return (
             <main className="dashboard-page">
-                <SystemWindow
-                    title={t("dashboard.systemError")}
-                    variant="notification"
-                >
+                <SystemWindow title={t("dashboard.systemError")} variant="notification">
                     <div className="dashboard-page__content">
-                        <p>
-                            {error ? t(error) : t("dashboard.unavailableHunter")}
-                        </p>
-
+                        <p>{error ? t(error) : t("dashboard.unavailableHunter")}</p>
                         <div className="dashboard-page__actions">
-                            <SystemButton onClick={handleLogout}>
-                                {t("dashboard.returnLogin")}
-                            </SystemButton>
+                            <SystemButton onClick={handleLogout}>{t("dashboard.returnLogin")}</SystemButton>
                         </div>
                     </div>
                 </SystemWindow>
@@ -371,38 +610,27 @@ export function DashboardPage() {
 
     return (
         <main className="dashboard-page">
-            <span className="dashboard-page__system-title">
-                {t("app.name")}
-            </span>
+            <span className="dashboard-page__system-title">{t("app.name")}</span>
 
             {!questsOpen && (
                 <div className="dashboard-page__quest-button">
                     <LanguageSwitcher />
-                    <SystemButton onClick={handleOpenQuests}>
-                        {t("dashboard.quests")}
-                    </SystemButton>
+                    <SystemButton onClick={handleOpenQuests}>{t("dashboard.quests")}</SystemButton>
                 </div>
             )}
 
             <SystemWindow title={t("dashboard.hunterStatus")}>
                 <div className="dashboard-page__content">
                     <HunterProfile player={player} onAvatarChanged={refreshPlayer} onAvatarNotice={(key) => setSystemMessage({ key })} />
-
                     <div className="dashboard-page__actions">
-                        <SystemButton onClick={handleLogout}>
-                            {t("dashboard.logout")}
-                        </SystemButton>
+                        <SystemButton onClick={handleLogout}>{t("dashboard.logout")}</SystemButton>
                     </div>
                 </div>
             </SystemWindow>
 
             <SystemDrawer
                 open={questsOpen}
-                title={
-                    editingDaily
-                        ? t("dashboard.questSettings")
-                        : t("dashboard.questLog")
-                }
+                title={editingDaily ? t("dashboard.questSettings") : t("dashboard.questLog")}
                 onClose={() => setQuestsOpen(false)}
             >
                 <div className="dashboard-page__quest-content">
@@ -411,75 +639,125 @@ export function DashboardPage() {
                             targets={dailyQuest.targets}
                             rewardClaimed={dailyQuest.rewardClaimed}
                             onSave={handleSaveDailySettings}
-                            onCancel={() =>
-                                setEditingDaily(false)
-                            }
+                            onCancel={() => setEditingDaily(false)}
                         />
                     ) : (
                         <>
-                            {questLoading && !dailyQuest && (
-                                <div className="dashboard-page__quest-state">
-                                    <span>{t("app.system")}</span>
-                                    <p>{t("dashboard.loadingQuest")}</p>
-                                </div>
-                            )}
-
-                            {pendingRetry && !updatingAction && (
-                                <div className="dashboard-page__quest-state" role="alert">
-                                    <span>{t("dashboard.pendingAction")}</span>
-                                    <p>{t("dashboard.pendingActionDetails", {
-                                        action: knownExercises[pendingRetry.action]
-                                            ? t(knownExercises[pendingRetry.action])
-                                            : pendingRetry.action,
-                                        amount: pendingRetry.amount,
-                                    })}</p>
-                                    <div className="dashboard-page__actions">
-                                        <SystemButton
-                                            disabled={questLoading}
-                                            onClick={handleRetryProgress}
-                                        >
-                                            {t("dashboard.retrySameAction")}
-                                        </SystemButton>
-                                        <SystemButton
-                                            disabled={questLoading}
-                                            onClick={handleDiscardPending}
-                                        >
-                                            {t("dashboard.discardPending")}
-                                        </SystemButton>
+                            <section className="dashboard-page__daily-section" aria-label={t("quest.daily")}>
+                                {questLoading && !dailyQuest && (
+                                    <div className="dashboard-page__quest-state">
+                                        <span>{t("app.system")}</span>
+                                        <p>{t("dashboard.loadingQuest")}</p>
                                     </div>
+                                )}
+
+                                {pendingRetry && !updatingAction && (
+                                    <div className="dashboard-page__quest-state" role="alert">
+                                        <span>{t("dashboard.pendingAction")}</span>
+                                        <p>{t("dashboard.pendingActionDetails", {
+                                            action: knownExercises[pendingRetry.action]
+                                                ? t(knownExercises[pendingRetry.action])
+                                                : pendingRetry.action,
+                                            amount: pendingRetry.amount,
+                                        })}</p>
+                                        <div className="dashboard-page__actions">
+                                            <SystemButton disabled={questLoading} onClick={handleRetryProgress}>
+                                                {t("dashboard.retrySameAction")}
+                                            </SystemButton>
+                                            <SystemButton disabled={questLoading} onClick={handleDiscardPending}>
+                                                {t("dashboard.discardPending")}
+                                            </SystemButton>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {questError && (
+                                    <div className="dashboard-page__quest-state" role="alert">
+                                        <span>{t("dashboard.systemError")}</span>
+                                        <p>{t(questError)}</p>
+                                    </div>
+                                )}
+
+                                {dailyQuest && (
+                                    <DailyQuestCard
+                                        quest={dailyQuest}
+                                        updatingAction={updatingAction}
+                                        progressBlocked={pendingRetry !== null || updatingAction !== null}
+                                        onProgress={handleQuestProgress}
+                                        onEdit={() => {
+                                            setQuestError("");
+                                            setEditingDaily(true);
+                                        }}
+                                    />
+                                )}
+
+                                {!questLoading && !dailyQuest && (
+                                    <SystemButton onClick={handleOpenQuests}>{t("dashboard.retry")}</SystemButton>
+                                )}
+                            </section>
+
+                            <section className="dashboard-page__repeatable-section" aria-label={t("repeatable.section")}>
+                                <div className="dashboard-page__repeatable-heading">
+                                    <span>{t("repeatable.section")}</span>
                                 </div>
-                            )}
 
-                            {questError && (
-                                <div
-                                    className="dashboard-page__quest-state"
-                                    role="alert"
-                                >
-                                    <span>{t("dashboard.systemError")}</span>
-                                    <p>{t(questError)}</p>
-                                </div>
-                            )}
+                                {repeatableLoading && repeatableQuests === null && (
+                                    <div className="dashboard-page__quest-state">
+                                        <span>{t("app.system")}</span>
+                                        <p>{t("repeatable.loading")}</p>
+                                    </div>
+                                )}
 
-                            {dailyQuest && (
-                                <DailyQuestCard
-                                    quest={dailyQuest}
-                                    updatingAction={updatingAction}
-                                    progressBlocked={pendingRetry !== null || updatingAction !== null}
-                                    onProgress={handleQuestProgress}
-                                    onEdit={() => {
-                                        setQuestError("");
-                                        setEditingDaily(true);
-                                    }}
-                                />
-                            )}
+                                {pendingRepeatableRetry && !repeatableProgressInFlight.current && (
+                                    <div className="dashboard-page__quest-state" role="alert">
+                                        <span>{t("repeatable.pendingAction")}</span>
+                                        <p>{t("repeatable.pendingDetails", {
+                                            title: repeatableQuests?.find(quest => quest.id === pendingRepeatableRetry.questId)?.title
+                                                ?? t("repeatable.titleFallback"),
+                                            amount: pendingRepeatableRetry.amount,
+                                        })}</p>
+                                        <div className="dashboard-page__actions">
+                                            <SystemButton
+                                                disabled={repeatableLoading || repeatableUpdatingQuestId !== null || repeatableConflict}
+                                                onClick={handleRetryRepeatableProgress}
+                                            >
+                                                {t("repeatable.retrySameAction")}
+                                            </SystemButton>
+                                            <SystemButton
+                                                disabled={repeatableLoading || repeatableUpdatingQuestId !== null}
+                                                onClick={handleDiscardPendingRepeatableProgress}
+                                            >
+                                                {t("repeatable.discardPending")}
+                                            </SystemButton>
+                                        </div>
+                                    </div>
+                                )}
 
-                            {!questLoading && !dailyQuest && (
-                                <SystemButton
-                                    onClick={handleOpenQuests}
-                                >
-                                    {t("dashboard.retry")}
-                                </SystemButton>
-                            )}
+                                {repeatableError && (
+                                    <div className="dashboard-page__quest-state" role="alert">
+                                        <span>{t("dashboard.systemError")}</span>
+                                        <p>{t(repeatableError)}</p>
+                                    </div>
+                                )}
+
+                                {repeatableQuests?.map(quest => (
+                                    <RepeatableQuestCard
+                                        key={quest.id}
+                                        quest={quest}
+                                        updating={repeatableUpdatingQuestId === quest.id}
+                                        progressBlocked={pendingRepeatableRetry !== null || repeatableUpdatingQuestId !== null}
+                                        onProgress={handleRepeatableProgress}
+                                    />
+                                ))}
+
+                                {repeatableQuests?.length === 0 && !repeatableLoading && (
+                                    <p className="dashboard-page__repeatable-empty">{t("repeatable.noneAvailable")}</p>
+                                )}
+
+                                {!repeatableLoading && repeatableQuests === null && (
+                                    <SystemButton onClick={handleRetryRepeatableLoad}>{t("dashboard.retry")}</SystemButton>
+                                )}
+                            </section>
                         </>
                     )}
                 </div>
@@ -503,6 +781,17 @@ export function DashboardPage() {
                 }}
             />
 
+            <SystemNotification
+                open={repeatableRewardGrants !== null}
+                title={t("repeatable.rewardReceived")}
+                message={repeatableRewardGrants ? (
+                    <RepeatableRewardSummary grants={repeatableRewardGrants} statIncreases={repeatableStatIncreases} />
+                ) : ""}
+                onClose={() => {
+                    setRepeatableRewardGrants(null);
+                    setRepeatableStatIncreases({});
+                }}
+            />
         </main>
     );
 }
