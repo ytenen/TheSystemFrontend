@@ -685,6 +685,7 @@ export function DashboardPage() {
                         />
                     ) : (
                         <>
+                            <section className="dashboard-page__daily-section" aria-label={t("quest.daily")}>
                             {questLoading && !dailyQuest && (
                                 <div className="dashboard-page__quest-state">
                                     <span>{t("app.system")}</span>
@@ -748,6 +749,7 @@ export function DashboardPage() {
                                     {t("dashboard.retry")}
                                 </SystemButton>
                             )}
+                            </section>
 
                             <section className="dashboard-page__repeatable-section" aria-label={t("repeatable.section")}>
                                 <div className="dashboard-page__repeatable-heading">
@@ -798,7 +800,7 @@ export function DashboardPage() {
                                         key={quest.id}
                                         quest={quest}
                                         updating={repeatableUpdatingQuestId === quest.id}
-                                        progressBlocked={pendingRepeatableRetry !== null || repeatableUpdatingQuestId !== null}
+                                        progressBlocked={repeatableLoading || pendingRepeatableRetry !== null || repeatableUpdatingQuestId !== null}
                                         onProgress={handleRepeatableProgress}
                                     />
                                 ))}

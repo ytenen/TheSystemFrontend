@@ -132,6 +132,7 @@ test("Dashboard loads Daily and Repeatable independently and never retries a new
     assert.match(dashboard, /actualGrants\.length > 0[\s\S]*?setRepeatableRewardGrants\(actualGrants\)/);
     assert.match(dashboard, /playerApi\.getCurrentPlayer\(\)/);
     assert.match(dashboard, /RepeatableQuestCard/);
+    assert.match(dashboard, /progressBlocked=\{repeatableLoading \|\| pendingRepeatableRetry !== null/);
     assert.match(dashboard, /dashboard-page__daily-section[\s\S]*?dashboard-page__repeatable-section/);
 });
 
