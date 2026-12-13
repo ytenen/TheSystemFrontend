@@ -110,7 +110,7 @@ test("Repeatable card displays Backend progress, cycle, remaining count and rewa
     }
     assert.match(card, /type="number"[\s\S]*?min=\{1\}[\s\S]*?max=\{1000\}[\s\S]*?step=\{1\}/);
     assert.match(card, /Number\.isSafeInteger\(parsedAmount\)[\s\S]*?parsedAmount >= 1 && parsedAmount <= 1000/);
-    assert.match(card, /if \(accepted\) setAmount\(" "\)/);
+    assert.match(card, /if \(accepted\) setAmount\(""\)/);
 });
 
 test("Dashboard loads Daily and Repeatable independently and never retries a new UUID", () => {
