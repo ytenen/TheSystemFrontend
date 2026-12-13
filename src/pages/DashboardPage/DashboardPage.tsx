@@ -103,6 +103,7 @@ export function DashboardPage() {
     const [pendingRepeatableRetry, setPendingRepeatableRetry] =
         useState<PendingRepeatableProgressRequest | null>(null);
     const [repeatableConflict, setRepeatableConflict] = useState(false);
+    const [repeatableRefreshRequired, setRepeatableRefreshRequired] = useState(false);
     const [repeatableRewardGrants, setRepeatableRewardGrants] =
         useState<RepeatableMilestoneReward[] | null>(null);
     const [repeatableStatIncreases, setRepeatableStatIncreases] = useState<Partial<PlayerStats>>({});
@@ -242,6 +243,7 @@ export function DashboardPage() {
             if (!response) return false;
             setRepeatableQuests(response.data);
             setRepeatableError(response.error);
+            setRepeatableRefreshRequired(false);
             return true;
         })();
         repeatableLoadInFlight.current = { language: requestedLanguage, promise };
@@ -552,6 +554,7 @@ export function DashboardPage() {
         setPendingRepeatableRetry(null);
         setRepeatableConflict(false);
         setRepeatableError("");
+        setRepeatableRefreshRequired(true);
         setRepeatableLoading(true);
         void refreshRepeatableQuests()
             .catch(() => setRepeatableError("repeatable.loadFailed"))
@@ -810,7 +813,7 @@ export function DashboardPage() {
                                         key={`${quest.id}-${repeatableProgressVersions[quest.id] ?? 0}`}
                                         quest={quest}
                                         updating={repeatableUpdatingQuestId === quest.id}
-                                        progressBlocked={repeatableLoading || pendingRepeatableRetry !== null || repeatableUpdatingQuestId !== null}
+                                        progressBlocked={repeatableLoading || repeatableRefreshRequired || pendingRepeatableRetry !== null || repeatableUpdatingQuestId !== null}
                                         onProgress={handleRepeatableProgress}
                                     />
                                 ))}
@@ -819,7 +822,7 @@ export function DashboardPage() {
                                     <p className="dashboard-page__repeatable-empty">{t("repeatable.noneAvailable")}</p>
                                 )}
 
-                                {!repeatableLoading && repeatableQuests === null && (
+                                {!repeatableLoading && (repeatableQuests === null || repeatableRefreshRequired) && (
                                     <SystemButton onClick={handleRetryRepeatableLoad}>{t("dashboard.retry")}</SystemButton>
                                 )}
                             </section>
