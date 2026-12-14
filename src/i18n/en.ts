@@ -68,6 +68,8 @@ export const en = {
   "repeatable.milestonesGranted": "MILESTONES RECEIVED: {{amount}}",
   "repeatable.amountLabel": "ENTER REPETITIONS",
   "repeatable.amountInput": "Number of repetitions",
+  "repeatable.decreaseAmount": "Decrease repetitions",
+  "repeatable.increaseAmount": "Increase repetitions",
   "repeatable.amountPlaceholder": "Enter repetitions",
   "repeatable.addProgress": "ADD PROGRESS",
   "repeatable.processing": "PROCESSING...",

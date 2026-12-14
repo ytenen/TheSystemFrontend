@@ -3,6 +3,8 @@ import type { FormEvent } from "react";
 import type { RepeatableQuest } from "../../../types/quest";
 import { useI18n } from "../../../i18n/i18n";
 import { QuestRewardTags } from "../QuestRewardTags/QuestRewardTags";
+import { stepRepeatableAmount } from "../../../utils/repeatableAmount";
+import "../DailyQuestSettings/DailyQuestSettings.css";
 import "./RepeatableQuestCard.css";
 
 interface Props {
@@ -39,7 +41,7 @@ export function RepeatableQuestCard({ quest, updating, progressBlocked, onProgre
                     <span className="repeatable-quest__type">{t("repeatable.type")}</span>
                     <h3>{quest.title}</h3>
                 </div>
-                <span className="repeatable-quest__badge">∞</span>
+                <span className="repeatable-quest__badge" aria-hidden="true"><span>∞</span></span>
             </header>
 
             {quest.description && <p className="repeatable-quest__description">{quest.description}</p>}
@@ -91,20 +93,40 @@ export function RepeatableQuestCard({ quest, updating, progressBlocked, onProgre
                     {t("repeatable.amountLabel")}
                 </label>
                 <div className="repeatable-quest__controls">
-                    <input
-                        id={`repeatable-amount-${quest.id}`}
-                        className="repeatable-quest__input"
-                        type="number"
-                        min={1}
-                        max={1000}
-                        step={1}
-                        inputMode="numeric"
-                        placeholder={t("repeatable.amountPlaceholder")}
-                        value={amount}
-                        disabled={busy}
-                        aria-invalid={amount.length > 0 && !validAmount}
-                        onChange={event => setAmount(event.target.value)}
-                    />
+                    <div className="daily-settings__target-controls repeatable-quest__stepper">
+                        <button
+                            type="button"
+                            className="daily-settings__stepper"
+                            aria-label={t("repeatable.decreaseAmount")}
+                            disabled={busy || amount.trim() === "" || parsedAmount <= 1}
+                            onClick={() => setAmount(current => stepRepeatableAmount(current, -1))}
+                        >
+                            −
+                        </button>
+                        <input
+                            id={`repeatable-amount-${quest.id}`}
+                            className="daily-settings__target-input repeatable-quest__input"
+                            type="number"
+                            min={1}
+                            max={1000}
+                            step={1}
+                            inputMode="numeric"
+                            placeholder={t("repeatable.amountPlaceholder")}
+                            value={amount}
+                            disabled={busy}
+                            aria-invalid={amount.length > 0 && !validAmount}
+                            onChange={event => setAmount(event.target.value)}
+                        />
+                        <button
+                            type="button"
+                            className="daily-settings__stepper"
+                            aria-label={t("repeatable.increaseAmount")}
+                            disabled={busy || parsedAmount >= 1000}
+                            onClick={() => setAmount(current => stepRepeatableAmount(current, 1))}
+                        >
+                            +
+                        </button>
+                    </div>
                     <button className="repeatable-quest__submit" type="submit" disabled={!validAmount || busy}>
                         {updating ? t("repeatable.processing") : t("repeatable.addProgress")}
                     </button>

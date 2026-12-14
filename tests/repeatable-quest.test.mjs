@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { stepRepeatableAmount } from "../src/utils/repeatableAmount.ts";
 import {
     newRepeatableProgressRequest,
     readPendingRepeatableProgress,
@@ -168,4 +169,36 @@ test("Repeatable UI is localized in EN/RU and Backend-provided quest copy is not
     assert.match(card, /\{quest\.title\}/);
     assert.match(card, /\{quest\.description\}/);
     assert.doesNotMatch(card, /"Push-ups"|"Отжимания"/);
+});
+
+
+test("Repeatable amount stepper adjusts the draft within 1..1000", () => {
+    assert.equal(stepRepeatableAmount("", 1), "1");
+    assert.equal(stepRepeatableAmount("5", 1), "6");
+    assert.equal(stepRepeatableAmount("5", -1), "4");
+    assert.equal(stepRepeatableAmount("1", -1), "1");
+    assert.equal(stepRepeatableAmount("1000", 1), "1000");
+    assert.equal(stepRepeatableAmount("1001", -1), "1000");
+    assert.equal(stepRepeatableAmount("1.5", 1), "2");
+});
+
+test("Repeatable uses Daily settings steppers and centers the infinity glyph", () => {
+    const card = read("src/components/quest/RepeatableQuestCard/RepeatableQuestCard.tsx");
+    const css = read("src/components/quest/RepeatableQuestCard/RepeatableQuestCard.css");
+    const dailyCss = read("src/components/quest/DailyQuestSettings/DailyQuestSettings.css");
+    assert.ok(card.includes('../DailyQuestSettings/DailyQuestSettings.css'));
+    assert.equal(card.split('className="daily-settings__stepper"').length - 1, 2);
+    assert.ok(card.includes('className="daily-settings__target-input repeatable-quest__input"'));
+    assert.ok(card.includes('stepRepeatableAmount(current, -1)'));
+    assert.ok(card.includes('stepRepeatableAmount(current, 1)'));
+    assert.ok(card.includes('disabled={busy || amount.trim() === "" || parsedAmount <= 1}'));
+    assert.ok(card.includes('disabled={busy || parsedAmount >= 1000}'));
+    assert.ok(dailyCss.includes('.daily-settings__target-input::-webkit-inner-spin-button'));
+    assert.ok(dailyCss.includes('appearance: textfield'));
+    assert.ok(css.includes('transform: translateY(-2px)'));
+    for (const locale of ["en", "ru"]) {
+        const copy = read("src/i18n/" + locale + ".ts");
+        assert.ok(copy.includes('"repeatable.decreaseAmount":'));
+        assert.ok(copy.includes('"repeatable.increaseAmount":'));
+    }
 });

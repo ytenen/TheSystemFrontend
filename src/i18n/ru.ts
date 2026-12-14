@@ -70,6 +70,8 @@ export const ru: Record<keyof typeof en, string> = {
   "repeatable.milestonesGranted": "ПОЛУЧЕНО РУБЕЖЕЙ: {{amount}}",
   "repeatable.amountLabel": "ВВЕДИТЕ КОЛИЧЕСТВО ПОВТОРЕНИЙ",
   "repeatable.amountInput": "Количество повторений",
+  "repeatable.decreaseAmount": "Уменьшить количество повторений",
+  "repeatable.increaseAmount": "Увеличить количество повторений",
   "repeatable.amountPlaceholder": "Введите повторения",
   "repeatable.addProgress": "ДОБАВИТЬ ПРОГРЕСС",
   "repeatable.processing": "ОБРАБОТКА...",
