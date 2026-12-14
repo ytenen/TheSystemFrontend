@@ -42,3 +42,38 @@ export interface ProgressResponse {
 export interface UpdateDailySettingsRequest {
     targets: Record<string, number>;
 }
+
+export interface RepeatableQuest {
+    id: number;
+    type: "REPEATABLE";
+    title: string;
+    description: string;
+    action: string;
+    totalProgress: number;
+    rewardThreshold: number;
+    progressInCurrentCycle: number;
+    remainingToNextReward: number;
+    milestonesGranted: number;
+    expPerReward: number;
+    statXpPerReward: StatXpRewards;
+}
+
+export interface RepeatableProgressRequest {
+    amount: number;
+    /** Reuse unchanged when explicitly retrying an uncertain request. */
+    requestId: string;
+}
+
+export interface RepeatableMilestoneReward {
+    milestone: number;
+    expGranted: number;
+    statXpGranted: StatXpRewards;
+}
+
+export interface RepeatableProgressResponse {
+    questId: number;
+    totalProgress: number;
+    progressInCurrentCycle: number;
+    remainingToNextReward: number;
+    rewardsGranted: RepeatableMilestoneReward[];
+}

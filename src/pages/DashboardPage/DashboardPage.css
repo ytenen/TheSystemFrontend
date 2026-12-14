@@ -120,3 +120,32 @@
         width: 125px;
     }
 }
+
+/* Repeatable quests are a separate permanent tracker below Daily Quest. */
+.dashboard-page__repeatable-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    margin-top: var(--space-xl);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-border-bright);
+}
+.dashboard-page__repeatable-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 24px;
+}
+.dashboard-page__repeatable-heading span {
+    color: var(--color-system-bright);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-shadow: 0 0 10px rgba(56, 189, 248, .25);
+}
+.dashboard-page__repeatable-empty {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: .82rem;
+    line-height: 1.5;
+}
