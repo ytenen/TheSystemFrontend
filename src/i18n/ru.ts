@@ -67,7 +67,7 @@ export const ru: Record<keyof typeof en, string> = {
   "repeatable.nextReward": "ДО СЛЕДУЮЩЕЙ НАГРАДЫ",
   "repeatable.remaining": "Осталось повторений: {{amount}}",
   "repeatable.reward": "НАГРАДА ЗА РУБЕЖ",
-  "repeatable.milestonesGranted": "ПОЛУЧЕНО РУБЕЖЕЙ: {{amount}}",
+  "repeatable.milestonesGranted": "ПОЛУЧЕНО НАГРАД: {{amount}}",
   "repeatable.amountLabel": "ВВЕДИТЕ КОЛИЧЕСТВО ПОВТОРЕНИЙ",
   "repeatable.amountInput": "Количество повторений",
   "repeatable.decreaseAmount": "Уменьшить количество повторений",
