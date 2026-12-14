@@ -1,0 +1,129 @@
+.repeatable-quest {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    min-width: 0;
+    padding: var(--space-lg);
+    border: 1px solid var(--color-border);
+    background: linear-gradient(135deg, rgba(56, 189, 248, .07), rgba(3, 105, 161, .02));
+    box-shadow: inset 0 0 24px rgba(56, 189, 248, .025);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.repeatable-quest:hover {
+    border-color: var(--color-border-bright);
+    box-shadow: inset 0 0 24px rgba(56, 189, 248, .04), var(--glow-system);
+}
+.repeatable-quest__header,
+.repeatable-quest__cycle-label,
+.repeatable-quest__total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+}
+.repeatable-quest__heading { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.repeatable-quest__type,
+.repeatable-quest__total > span,
+.repeatable-quest__cycle-label > span,
+.repeatable-quest__reward > span,
+.repeatable-quest__input-label {
+    color: var(--color-system);
+    font-size: .64rem;
+    font-weight: 700;
+    letter-spacing: .18em;
+}
+.repeatable-quest__heading h3 {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: 1.05rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+.repeatable-quest__badge {
+    display: grid;
+    place-items: center;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--color-border);
+    color: var(--color-system-bright);
+    font-size: 1.45rem;
+}
+.repeatable-quest__badge > span {
+    transform: translateY(-2px);
+}
+.repeatable-quest__description {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: .82rem;
+    line-height: 1.55;
+}
+.repeatable-quest__total strong,
+.repeatable-quest__cycle-label strong {
+    color: var(--color-text-primary);
+    font-size: .82rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+.repeatable-quest__cycle { display: flex; flex-direction: column; gap: 9px; }
+.repeatable-quest__progress {
+    height: 7px;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    background: rgba(2, 6, 23, .85);
+}
+.repeatable-quest__progress span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-system-dark), var(--color-system-bright));
+    box-shadow: 0 0 10px rgba(56, 189, 248, .45);
+    transition: width 260ms ease;
+}
+.repeatable-quest__remaining {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: .75rem;
+    text-align: right;
+}
+.repeatable-quest__reward { display: flex; flex-direction: column; gap: 8px; }
+.repeatable-quest__milestones {
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+}
+.repeatable-quest__form { display: flex; flex-direction: column; gap: 8px; }
+.repeatable-quest__controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-sm);
+}
+.repeatable-quest__stepper { min-width: 0; }
+.repeatable-quest__input:disabled { opacity: .5; }
+.repeatable-quest__input::placeholder { color: var(--color-text-secondary); opacity: .65; }
+.repeatable-quest__submit {
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    background: rgba(56, 189, 248, .07);
+    color: var(--color-system-bright);
+    font-family: inherit;
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+.repeatable-quest__submit:hover:not(:disabled) {
+    border-color: var(--color-border-bright);
+    background: rgba(56, 189, 248, .13);
+}
+.repeatable-quest__submit:disabled { opacity: .4; cursor: default; }
+.repeatable-quest__validation { margin: 0; color: var(--color-warning); font-size: .72rem; line-height: 1.4; }
+@media (max-width: 420px) {
+    .repeatable-quest { padding: var(--space-md); }
+}
