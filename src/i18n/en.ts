@@ -65,7 +65,7 @@ export const en = {
   "repeatable.nextReward": "NEXT REWARD",
   "repeatable.remaining": "{{amount}} repetitions remaining",
   "repeatable.reward": "REWARD PER MILESTONE",
-  "repeatable.milestonesGranted": "MILESTONES RECEIVED: {{amount}}",
+  "repeatable.milestonesGranted": "REWARDS RECEIVED: {{amount}}",
   "repeatable.amountLabel": "ENTER REPETITIONS",
   "repeatable.amountInput": "Number of repetitions",
   "repeatable.decreaseAmount": "Decrease repetitions",
