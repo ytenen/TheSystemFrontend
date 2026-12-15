@@ -144,7 +144,9 @@ test("Toji uses the original shrine artwork as a background with independently a
     assert.match(css, /width: max\(100%, 177\.577vh\)/);
     assert.match(css, /position: fixed;[\s\S]*z-index: -1/);
     assert.match(css, /prefers-reduced-motion: reduce/);
-    assert.match(layout, /width: min\(640px, calc\(100vw - max\(58vw, 103vh\) - 24px\)\)/);
+    assert.match(css, /\.toji-background\s*\{[^}]*position: fixed;[^}]*inset: 0;[^}]*z-index: -1;/);
+    assert.doesNotMatch(css, /@media\s*\([^)]*min-(?:width|aspect-ratio)/);
+    assert.match(layout, /\.dashboard-page\[data-mentor="toji"\] \.dashboard-page__profile-layout\s*\{[^}]*width: min\(100%, clamp\(360px, calc\(100vw - max\(58vw, 103vh\) - 24px\), 640px\)\);[^}]*margin-left: auto;/);
     assert.match(picker, /repeat\(4, minmax\(0, 1fr\)\)/);
     for (const language of ["en", "ru"]) {
         assert.match(source("src/i18n/" + language + ".ts"), /"mentor\.tojiTheme"/);

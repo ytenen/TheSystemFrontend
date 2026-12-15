@@ -1,14 +1,15 @@
 /* One coordinate space keeps the original art and rain/splashes aligned. */
 .toji-background {
-    width: 100%;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
     overflow: hidden;
     pointer-events: none;
-    margin-bottom: var(--space-lg);
     background: #080b11;
 }
 .toji-background__stage {
     position: relative;
-    width: 100%;
+    width: max(100%, 177.577vh);
     aspect-ratio: 1671 / 941;
 }
 .toji-background__art {
@@ -23,17 +24,6 @@
     width: 100%;
     height: 100%;
     pointer-events: none;
-}
-@media (min-width: 1180px) and (min-aspect-ratio: 8/5) {
-    .toji-background {
-        position: fixed;
-        inset: 0;
-        z-index: -1;
-        margin: 0;
-    }
-    .toji-background__stage {
-        width: max(100%, 177.577vh);
-    }
 }
 @media (prefers-reduced-motion: reduce) {
     .toji-background__rain { display: none; }
