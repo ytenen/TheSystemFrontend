@@ -208,5 +208,5 @@ export const ru: Record<keyof typeof en, string> = {
   "mentor.repeatable.caesar": "Закалка легионера",
   "mentor.repeatable.capitano": "Пять веков стойкости",
   "mentor.repeatable.cha": "Танец меча",
-  "mentor.repeatable.toji": "Небесное ограничение",
+  "mentor.repeatable.toji": "Небесное ограничение"
 };
