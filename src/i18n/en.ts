@@ -206,5 +206,5 @@ export const en = {
   "mentor.repeatable.caesar": "Legionnaire’s Tempering",
   "mentor.repeatable.capitano": "Five Centuries of Fortitude",
   "mentor.repeatable.cha": "Sword Dance",
-  "mentor.repeatable.toji": "Heavenly Restriction",
+  "mentor.repeatable.toji": "Heavenly Restriction"
 } as const;
