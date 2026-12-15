@@ -1,0 +1,30 @@
+/* One coordinate space keeps the original art and rain/splashes aligned. */
+.toji-background {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: #080b11;
+}
+.toji-background__stage {
+    position: relative;
+    width: max(100%, 177.577vh);
+    aspect-ratio: 1671 / 941;
+}
+.toji-background__art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.toji-background__rain {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .toji-background__rain { display: none; }
+}

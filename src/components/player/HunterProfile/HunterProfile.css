@@ -33,7 +33,7 @@
     letter-spacing: 0.04em;
 
     text-shadow:
-            0 0 20px rgba(56, 189, 248, 0.15);
+            0 0 20px rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.15);
 }
 
 .hunter-profile__rank {
@@ -46,12 +46,12 @@
     background:
             linear-gradient(
                     135deg,
-                    rgba(56, 189, 248, 0.12),
-                    rgba(3, 105, 161, 0.04)
+                    rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.12),
+                    rgba(var(--mentor-dark-rgb, 3, 105, 161), 0.04)
             );
 
     box-shadow:
-            inset 0 0 20px rgba(56, 189, 248, 0.05),
+            inset 0 0 20px rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.05),
             var(--glow-system);
 
     text-align: center;
@@ -74,7 +74,7 @@
     font-size: 2rem;
 
     text-shadow:
-            0 0 15px rgba(56, 189, 248, 0.8);
+            0 0 15px rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.8);
 }
 
 .hunter-profile__level {
@@ -95,7 +95,7 @@
     font-size: 2rem;
 
     text-shadow:
-            0 0 12px rgba(56, 189, 248, 0.4);
+            0 0 12px rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.4);
 }
 
 .hunter-profile__exp {
@@ -120,9 +120,9 @@
 
     overflow: hidden;
 
-    border: 1px solid rgba(56, 189, 248, 0.25);
+    border: 1px solid rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.25);
 
-    background: rgba(2, 6, 23, 0.9);
+    background: rgba(var(--mentor-deep-rgb, 2, 6, 23), 0.9);
 
     box-shadow:
             inset 0 0 8px rgba(0, 0, 0, 0.8);
@@ -140,7 +140,7 @@
             );
 
     box-shadow:
-            0 0 14px rgba(56, 189, 248, 0.8);
+            0 0 14px rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.8);
 
     transition:
             width 400ms ease;
@@ -158,7 +158,7 @@
             );
 
     box-shadow:
-            0 0 8px rgba(56, 189, 248, 0.25);
+            0 0 8px rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.25);
 }
 
 .hunter-profile__stats {
@@ -180,7 +180,7 @@
     min-height: 78px;
     padding: 12px var(--space-md);
     border-left: 2px solid var(--color-system-dark);
-    background: linear-gradient(90deg, rgba(56,189,248,.08), rgba(56,189,248,.01));
+    background: linear-gradient(90deg, rgba(var(--mentor-accent-rgb, 56, 189, 248), .08), rgba(var(--mentor-accent-rgb, 56, 189, 248), .01));
     transition: border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
 }
 
@@ -198,12 +198,12 @@
     background:
             linear-gradient(
                     90deg,
-                    rgba(56, 189, 248, 0.15),
-                    rgba(56, 189, 248, 0.02)
+                    rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.15),
+                    rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.02)
             );
 
     box-shadow:
-            -4px 0 12px rgba(56, 189, 248, 0.15);
+            -4px 0 12px rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.15);
 }
 
 .hunter-profile__stat-heading span {
@@ -220,7 +220,7 @@
     font-size: 1.25rem;
 
     text-shadow:
-            0 0 8px rgba(56, 189, 248, 0.25);
+            0 0 8px rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.25);
 }
 
 @media (max-width: 650px) {

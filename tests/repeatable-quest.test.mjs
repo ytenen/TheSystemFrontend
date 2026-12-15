@@ -166,7 +166,7 @@ test("Repeatable UI is localized in EN/RU and Backend-provided quest copy is not
         assert.ok(ru.includes('"' + key + '":'), "RU " + key);
     }
     const card = read("src/components/quest/RepeatableQuestCard/RepeatableQuestCard.tsx");
-    assert.match(card, /\{quest\.title\}/);
+    assert.match(card, /\{displayTitle \?\? quest\.title\}/);
     assert.match(card, /\{quest\.description\}/);
     assert.doesNotMatch(card, /"Push-ups"|"Отжимания"/);
 });

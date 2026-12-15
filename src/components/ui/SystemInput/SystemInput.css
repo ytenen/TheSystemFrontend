@@ -43,9 +43,9 @@
 .system-input:focus {
     border-color: var(--color-system);
 
-    background: rgba(56, 189, 248, 0.03);
+    background: rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.03);
 
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.15);
+    box-shadow: 0 0 12px rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.15);
 }
 
 .system-input--error {

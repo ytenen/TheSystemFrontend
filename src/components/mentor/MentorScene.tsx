@@ -1,0 +1,45 @@
+import { useI18n } from "../../i18n/i18n";
+import type { MentorId } from "../../utils/mentorPreference";
+import { MENTORS, mentorAsset } from "./mentorCatalog";
+import "./MentorScene.css";
+
+function Particles({ count }: { count: number }) {
+    return Array.from({ length: count }, (_, index) => <i key={index} />);
+}
+
+/** Original animation layers, without the prototype quote panels and scripts. */
+export function MentorScene({ id }: { id: Exclude<MentorId, "capitano" | "toji"> }) {
+    const { t } = useI18n();
+    const mentor = MENTORS[id];
+    const name = t(mentor.name);
+
+    return (
+        <section className="mentor-panel" aria-label={t("mentor.current")}>
+            <div className="mentor-panel__heading">
+                <span>{t("mentor.current")}</span>
+                <h2>{name}</h2>
+            </div>
+            <div className={id + "-mentor mentor-scene"}>
+                {id === "caesar" && (
+                    <div className="caesar-mentor__scene">
+                        <div className="caesar-mentor__portrait">
+                            <img className="caesar-mentor__art" src={mentorAsset(mentor.image)} alt={name} />
+                            <img className="caesar-mentor__blink" src={mentorAsset("caesar-blink.png")} alt="" aria-hidden="true" />
+                        </div>
+                        <div className="caesar-mentor__light" aria-hidden="true" />
+                        <div className="caesar-mentor__dust" aria-hidden="true"><Particles count={6} /></div>
+                    </div>
+                )}
+                {id === "cha" && (
+                    <div className="cha-mentor__scene">
+                        <div className="cha-mentor__portrait">
+                            <img className="cha-mentor__art" src={mentorAsset(mentor.image)} alt={name} />
+                            <div className="cha-mentor__breathe" aria-hidden="true" />
+                            <div className="cha-mentor__blink" aria-hidden="true" />
+                        </div>
+                    </div>
+                )}
+            </div>
+        </section>
+    );
+}

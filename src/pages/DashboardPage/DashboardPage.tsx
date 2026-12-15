@@ -46,6 +46,14 @@ import {
 } from "../../utils/repeatableProgressRequests";
 import type { PendingRepeatableProgressRequest } from "../../utils/repeatableProgressRequests";
 
+import { MentorPicker } from "../../components/mentor/MentorPicker";
+import { MentorScene } from "../../components/mentor/MentorScene";
+import { CapitanoBackground } from "../../components/mentor/CapitanoBackground";
+import { TojiBackground } from "../../components/mentor/TojiBackground";
+import { isMentorId, readMentorChoice, saveMentorChoice } from "../../utils/mentorPreference";
+import type { MentorChoice } from "../../utils/mentorPreference";
+import "../../styles/mentorThemes.css";
+import { mentorRepeatableTitleKey } from "../../utils/mentorRepeatableTitle";
 import "./DashboardPage.css";
 
 function responseStatus(error: unknown): number | undefined {
@@ -77,6 +85,18 @@ export function DashboardPage() {
     const [player, setPlayer] = useState<Player | null>(null);
     const [dailyQuest, setDailyQuest] = useState<Quest | null>(null);
     const [repeatableQuests, setRepeatableQuests] = useState<RepeatableQuest[] | null>(null);
+
+    const [mentorPreference, setMentorPreference] = useState<{ playerId: number; choice: MentorChoice | null } | null>(null);
+    const [mentorPickerOpen, setMentorPickerOpen] = useState(false);
+    const mentorChoice = player && mentorPreference?.playerId === player.id ? mentorPreference.choice : null;
+    const activeMentor = isMentorId(mentorChoice) ? mentorChoice : null;
+
+    useEffect(() => {
+        if (!player?.id) return;
+        const choice = readMentorChoice(player.id);
+        setMentorPreference({ playerId: player.id, choice });
+        setMentorPickerOpen(choice === null);
+    }, [player?.id]);
 
     const [loading, setLoading] = useState(true);
     const [questLoading, setQuestLoading] = useState(false);
@@ -617,6 +637,20 @@ export function DashboardPage() {
         }
     }
 
+    function repeatableTitle(quest: RepeatableQuest | undefined): string {
+        if (!quest) return t("repeatable.titleFallback");
+        const key = mentorRepeatableTitleKey(quest.action, activeMentor);
+        return key ? t(key) : quest.title;
+    }
+
+    function handleMentorChoice(choice: MentorChoice) {
+        if (!player) return;
+        const saved = saveMentorChoice(player.id, choice);
+        setMentorPreference({ playerId: player.id, choice });
+        setMentorPickerOpen(false);
+        if (!saved) setSystemMessage({ key: "mentor.storageUnavailable" });
+    }
+
     function handleLogout() {
         localStorage.removeItem("accessToken");
         navigate("/login");
@@ -656,7 +690,9 @@ export function DashboardPage() {
     }
 
     return (
-        <main className="dashboard-page">
+        <main className="dashboard-page" data-mentor={activeMentor ?? undefined}>
+            {activeMentor === "capitano" && <CapitanoBackground />}
+            {activeMentor === "toji" && <TojiBackground />}
             <span className="dashboard-page__system-title">
                 {t("app.name")}
             </span>
@@ -670,17 +706,27 @@ export function DashboardPage() {
                 </div>
             )}
 
-            <SystemWindow title={t("dashboard.hunterStatus")}>
-                <div className="dashboard-page__content">
-                    <HunterProfile player={player} onAvatarChanged={refreshPlayer} onAvatarNotice={(key) => setSystemMessage({ key })} />
+            <div className="dashboard-page__profile-layout">
+                {activeMentor && activeMentor !== "capitano" && activeMentor !== "toji" && <MentorScene key={activeMentor} id={activeMentor} />}
+                <SystemWindow title={t("dashboard.hunterStatus")}>
+                    <div className="dashboard-page__content">
+                        <HunterProfile player={player} onAvatarChanged={refreshPlayer} onAvatarNotice={(key) => setSystemMessage({ key })} />
 
-                    <div className="dashboard-page__actions">
-                        <SystemButton onClick={handleLogout}>
-                            {t("dashboard.logout")}
-                        </SystemButton>
+                        <div className="dashboard-page__actions dashboard-page__actions--profile">
+                            <SystemButton onClick={() => setMentorPickerOpen(true)}>
+                                {t("mentor.change")}
+                            </SystemButton>
+                            <SystemButton onClick={handleLogout}>
+                                {t("dashboard.logout")}
+                            </SystemButton>
+                        </div>
                     </div>
-                </div>
-            </SystemWindow>
+                </SystemWindow>
+            </div>
+
+            {mentorPickerOpen && mentorPreference?.playerId === player.id && (
+                <MentorPicker choice={mentorChoice} onSelect={handleMentorChoice} onCancel={() => setMentorPickerOpen(false)} />
+            )}
 
             <SystemDrawer
                 open={questsOpen}
@@ -785,8 +831,7 @@ export function DashboardPage() {
                                     <div className="dashboard-page__quest-state" role="alert">
                                         <span>{t("repeatable.pendingAction")}</span>
                                         <p>{t("repeatable.pendingDetails", {
-                                            title: repeatableQuests?.find(quest => quest.id === pendingRepeatableRetry.questId)?.title
-                                                ?? t("repeatable.titleFallback"),
+                                            title: repeatableTitle(repeatableQuests?.find(quest => quest.id === pendingRepeatableRetry.questId)),
                                             amount: pendingRepeatableRetry.amount,
                                         })}</p>
                                         <div className="dashboard-page__actions">
@@ -817,6 +862,7 @@ export function DashboardPage() {
                                     <RepeatableQuestCard
                                         key={`${quest.id}-${repeatableProgressVersions[quest.id] ?? 0}`}
                                         quest={quest}
+                                        displayTitle={repeatableTitle(quest)}
                                         updating={repeatableUpdatingQuestId === quest.id}
                                         progressBlocked={repeatableLoading || repeatableRefreshRequired || pendingRepeatableRetry !== null || repeatableUpdatingQuestId !== null}
                                         onProgress={handleRepeatableProgress}

@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Losslessly reconstructed mentor sprite
+/public/mentors/cha-breathe.webp

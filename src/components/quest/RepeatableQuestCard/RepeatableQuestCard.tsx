@@ -9,12 +9,13 @@ import "./RepeatableQuestCard.css";
 
 interface Props {
     quest: RepeatableQuest;
+    displayTitle?: string;
     updating: boolean;
     progressBlocked: boolean;
     onProgress: (questId: number, amount: number) => Promise<boolean>;
 }
 
-export function RepeatableQuestCard({ quest, updating, progressBlocked, onProgress }: Props) {
+export function RepeatableQuestCard({ quest, displayTitle, updating, progressBlocked, onProgress }: Props) {
     const { t, language } = useI18n();
     const [amount, setAmount] = useState("");
     const parsedAmount = Number(amount);
@@ -39,7 +40,7 @@ export function RepeatableQuestCard({ quest, updating, progressBlocked, onProgre
             <header className="repeatable-quest__header">
                 <div className="repeatable-quest__heading">
                     <span className="repeatable-quest__type">{t("repeatable.type")}</span>
-                    <h3>{quest.title}</h3>
+                    <h3>{displayTitle ?? quest.title}</h3>
                 </div>
                 <span className="repeatable-quest__badge" aria-hidden="true"><span>∞</span></span>
             </header>

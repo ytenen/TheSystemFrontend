@@ -5,7 +5,7 @@
     border: 1px solid var(--color-system);
     border-radius: var(--radius-sm);
 
-    background: rgba(56, 189, 248, 0.08);
+    background: rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.08);
 
     color: var(--color-system-bright);
 
@@ -24,7 +24,7 @@
 }
 
 .system-button:hover:not(:disabled) {
-    background: rgba(56, 189, 248, 0.16);
+    background: rgba(var(--mentor-accent-rgb, 56, 189, 248), 0.16);
 
     border-color: var(--color-system-bright);
 
